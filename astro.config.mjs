@@ -7,29 +7,15 @@ const isolation = {
   "Cross-Origin-Embedder-Policy": "require-corp",
 };
 
-function applyIsolationHeaders(server) {
-  server.middlewares.use((_request, response, next) => {
-    for (const [name, value] of Object.entries(isolation)) {
-      response.setHeader(name, value);
-    }
-    next();
-  });
-}
-
-/** wasm threads need SharedArrayBuffer, which needs cross-origin isolation. */
-function isolationHeaders() {
-  return {
-    name: "webstorizer:isolation-headers",
-    configureServer: applyIsolationHeaders,
-    configurePreviewServer: applyIsolationHeaders,
-  };
-}
-
 export default defineConfig({
   output: "static",
+  base: "/svg-trace",
+  server: {
+    headers: isolation,
+  },
   integrations: [react()],
   vite: {
-    plugins: [tailwindcss(), isolationHeaders()],
+    plugins: [tailwindcss()],
     worker: {
       format: "es",
     },

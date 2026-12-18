@@ -1,4 +1,4 @@
-import { defineConfig } from "cf/config";
+import { defineConfig, triggers } from "cf/config";
 
 export default defineConfig({
   worker: {
@@ -8,6 +8,13 @@ export default defineConfig({
     workersDev: true,
     assets: {
       notFoundHandling: "404-page",
+      basePath: "/svg-trace",
     },
+    triggers: [
+      triggers.fetch({
+        pattern: "atyb.dev/svg-trace*",
+        zone: "atyb.dev",
+      }),
+    ],
   },
 });

@@ -24,6 +24,10 @@ interface StudioHeaderProps {
   onDownload: () => void;
 }
 
+const base = import.meta.env.BASE_URL.endsWith("/")
+  ? import.meta.env.BASE_URL
+  : `${import.meta.env.BASE_URL}/`;
+
 function ThemeToggle() {
   const [dark, setDark] = useState(() =>
     typeof document === "undefined" ? false : document.documentElement.classList.contains("dark"),
@@ -88,7 +92,7 @@ export function StudioHeader({
     <header className="studio-header">
       <div className="studio-header-inner">
         <a
-          href="/"
+          href={base}
           className="flex min-w-0 items-center gap-2.5 rounded-ctl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
         >
           <svg viewBox="0 0 32 32" aria-hidden="true" className="size-5 shrink-0 text-foreground">
