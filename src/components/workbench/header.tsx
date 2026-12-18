@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -29,6 +29,8 @@ const base = import.meta.env.BASE_URL.endsWith("/")
   : `${import.meta.env.BASE_URL}/`;
 
 function ThemeToggle() {
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const themeRun = useRef(0);
   const [dark, setDark] = useState(() =>
     typeof document === "undefined" ? false : document.documentElement.classList.contains("dark"),
   );
@@ -52,18 +54,48 @@ function ThemeToggle() {
   }, []);
 
   const toggle = useCallback(() => {
-    const next = !document.documentElement.classList.contains("dark");
-    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      document.documentElement.classList.add("theme-transition");
-      window.setTimeout(() => document.documentElement.classList.remove("theme-transition"), 260);
+    const root = document.documentElement;
+    const next = !root.classList.contains("dark");
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    const run = (themeRun.current += 1);
+    const cleanup = () => {
+      if (themeRun.current === run) {
+        root.classList.remove("theme-switching");
+      }
+    };
+    root.classList.add("theme-switching");
+
+    if (reduceMotion || typeof document.startViewTransition !== "function") {
+      apply(next, true);
+      window.requestAnimationFrame(() => {
+        window.requestAnimationFrame(cleanup);
+      });
+      return;
     }
-    apply(next, true);
+
+    const rect = buttonRef.current?.getBoundingClientRect();
+    const x = rect ? rect.left + rect.width / 2 : window.innerWidth - 32;
+    const y = rect ? rect.top + rect.height / 2 : 32;
+    const radius = Math.hypot(
+      Math.max(x, window.innerWidth - x),
+      Math.max(y, window.innerHeight - y),
+    );
+    root.style.setProperty("--theme-x", `${x}px`);
+    root.style.setProperty("--theme-y", `${y}px`);
+    root.style.setProperty("--theme-r", `${Math.ceil(radius)}px`);
+
+    const transition = document.startViewTransition(() => {
+      apply(next, true);
+    });
+    transition.finished.then(cleanup, cleanup);
   }, [apply]);
 
   const label = dark ? "Switch to light theme" : "Switch to dark theme";
 
   return (
     <Button
+      ref={buttonRef}
       variant="ghost"
       size="icon"
       className="relative"

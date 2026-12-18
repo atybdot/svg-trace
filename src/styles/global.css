@@ -597,17 +597,38 @@
     transform: scale(0.9) rotate(30deg);
   }
 
-  html.theme-transition,
-  html.theme-transition * {
-    transition-property: background-color, color, border-color, fill, stroke !important;
-    transition-duration: 220ms !important;
-    transition-timing-function: ease !important;
+  html.theme-switching *,
+  html.theme-switching *::before,
+  html.theme-switching *::after {
+    transition: none !important;
   }
+}
 
-  html.theme-transition .theme-icon {
-    transition:
-      opacity 150ms var(--ease-out-strong),
-      transform 200ms var(--ease-out-strong) !important;
+::view-transition-group(root) {
+  animation: none;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 2;
+  animation: theme-reveal var(--duration-fast) var(--ease-smooth-out) both;
+}
+
+@keyframes theme-reveal {
+  from {
+    clip-path: circle(0 at var(--theme-x, 50%) var(--theme-y, 0%));
+  }
+  to {
+    clip-path: circle(var(--theme-r, 150vmax) at var(--theme-x, 50%) var(--theme-y, 0%));
   }
 }
 
@@ -830,5 +851,10 @@
 
   .palette-list li:hover {
     transform: none;
+  }
+
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
   }
 }
