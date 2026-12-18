@@ -1,6 +1,6 @@
 import { defineConfig, triggers } from "cf/config";
 
-export default defineConfig({
+export default defineConfig(({ isPreview }) => ({
   worker: {
     name: "webstorizer",
     compatibilityDate: "2026-12-02",
@@ -10,11 +10,15 @@ export default defineConfig({
       notFoundHandling: "404-page",
       basePath: "/svg-trace",
     },
-    triggers: [
-      triggers.fetch({
-        pattern: "atyb.dev/svg-trace*",
-        zone: "atyb.dev",
-      }),
-    ],
+    ...(isPreview
+      ? {}
+      : {
+          triggers: [
+            triggers.fetch({
+              pattern: "atyb.dev/svg-trace*",
+              zone: "atyb.dev",
+            }),
+          ],
+        }),
   },
-});
+}));
