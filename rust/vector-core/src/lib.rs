@@ -11,11 +11,11 @@ use std::time::Instant;
 
 /// wasm32-unknown-unknown has no clock in std, so timing is stubbed there.
 #[cfg(target_arch = "wasm32")]
-struct Instant(f64);
+struct Instant;
 #[cfg(target_arch = "wasm32")]
 impl Instant {
-    fn now() -> Self { Instant(0.0) }
-    fn elapsed(&self) -> std::time::Duration { std::time::Duration::from_secs_f64(0.0) }
+    fn now() -> Self { Instant }
+    fn elapsed(&self) -> std::time::Duration { std::time::Duration::ZERO }
 }
 
 use image::RgbaImage;

@@ -28,7 +28,26 @@ export class Vectorizer {
   private palettes = new Map<number, PendingPalettes>();
   private nextId = 1;
 
+  get busy(): boolean {
+    return this.runs.size > 0 || this.palettes.size > 0;
+  }
+
+  /** Start the worker and load the wasm module before the first image arrives. */
+  warm(): void {
+    if (this.worker) {
+      return;
+    }
+    const worker = this.ensureWorker();
+    const request: EngineRequest = { id: this.nextId++, op: "warm" };
+    worker.postMessage(request);
+  }
+
   run(bytes: ArrayBuffer, config: VectorizeConfig): Promise<RunOutput> {
+    // A vectorize job blocks the worker and cannot be interrupted in place.
+    // Superseding an older run means terminating it and starting a fresh worker.
+    if (this.runs.size > 0) {
+      this.cancel();
+    }
     const worker = this.ensureWorker();
     const id = this.nextId++;
 

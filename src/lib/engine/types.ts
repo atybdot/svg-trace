@@ -117,6 +117,10 @@ export interface VectorizeResult {
 export type EngineRequest =
   | {
       id: number;
+      op: "warm";
+    }
+  | {
+      id: number;
       op: "vectorize";
       bytes: ArrayBuffer;
       config: VectorizeConfig;

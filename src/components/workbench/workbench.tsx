@@ -139,6 +139,7 @@ export function Workbench() {
     lastMs,
     threads,
     lastConfigKey,
+    activeConfigKey,
     load,
     run,
     suggestPalettes,
@@ -209,10 +210,14 @@ export function Workbench() {
 
   // Auto-apply: settings changes retrace after a short idle, latest config wins.
   useEffect(() => {
-    if (!image || preparing || running) {
+    if (!image || preparing) {
       return;
     }
-    if (lastConfigKey === configKey || failedKeyRef.current === configKey) {
+    if (
+      lastConfigKey === configKey ||
+      activeConfigKey === configKey ||
+      failedKeyRef.current === configKey
+    ) {
       return;
     }
 
@@ -227,7 +232,7 @@ export function Workbench() {
     }, 280);
 
     return () => window.clearTimeout(timer);
-  }, [image, preparing, running, lastConfigKey, configKey, engineConfig, run]);
+  }, [image, preparing, lastConfigKey, activeConfigKey, configKey, engineConfig, run]);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {

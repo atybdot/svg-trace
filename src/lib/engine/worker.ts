@@ -23,7 +23,10 @@ async function loadEngine(): Promise<number> {
     await initThreadPool(cores);
 
     return thread_count();
-  })();
+  })().catch((error: unknown) => {
+    boot = null;
+    throw error;
+  });
 
   return boot;
 }
@@ -46,6 +49,14 @@ async function palettes(request: EngineRequest): Promise<string[][]> {
 
 self.addEventListener("message", async (event: MessageEvent<EngineRequest>) => {
   const request = event.data;
+  if (request.op === "warm") {
+    try {
+      await loadEngine();
+    } catch {
+      // The next real request reports the error.
+    }
+    return;
+  }
   const started = performance.now();
   let threads = 0;
 

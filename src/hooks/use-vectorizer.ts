@@ -25,6 +25,7 @@ export interface VectorizerState {
   lastMs: number | null;
   threads: number | null;
   lastConfigKey: string | null;
+  activeConfigKey: string | null;
 }
 
 const EMPTY: VectorizerState = {
@@ -36,6 +37,7 @@ const EMPTY: VectorizerState = {
   lastMs: null,
   threads: null,
   lastConfigKey: null,
+  activeConfigKey: null,
 };
 
 export function useVectorizer() {
@@ -44,6 +46,7 @@ export function useVectorizer() {
   const imageRef = useRef<PreparedImage | null>(null);
   const previewUrl = useRef<string | null>(null);
   const resultUrl = useRef<string | null>(null);
+  const runSeq = useRef(0);
 
   const release = useCallback((...urls: (string | null)[]) => {
     for (const url of urls) {
@@ -56,7 +59,10 @@ export function useVectorizer() {
   const load = useCallback(
     async (file: File) => {
       const prepared = await prepareImage(file);
-      engine.current?.cancel();
+      runSeq.current += 1;
+      if (engine.current?.busy) {
+        engine.current.cancel();
+      }
       release(previewUrl.current, resultUrl.current);
       imageRef.current = prepared;
       previewUrl.current = prepared.url;
@@ -70,6 +76,7 @@ export function useVectorizer() {
         lastMs: null,
         threads: null,
         lastConfigKey: null,
+        activeConfigKey: null,
       });
       return prepared;
     },
@@ -83,15 +90,21 @@ export function useVectorizer() {
         return { ok: false, error: "No image loaded." };
       }
 
-      engine.current ??= new Vectorizer();
+      const seq = ++runSeq.current;
       const configKey = JSON.stringify(config);
-      setState((previous) => ({ ...previous, status: "running", error: null }));
+      const current = (engine.current ??= new Vectorizer());
+      setState((previous) => ({
+        ...previous,
+        status: "running",
+        error: null,
+        activeConfigKey: configKey,
+      }));
 
       try {
-        const { result, elapsedMs, threads } = await engine.current.run(
-          image.bytes.slice(0),
-          config,
-        );
+        const { result, elapsedMs, threads } = await current.run(image.bytes.slice(0), config);
+        if (seq !== runSeq.current) {
+          return { ok: false, error: "Cancelled" };
+        }
         const url = URL.createObjectURL(
           new Blob([result.document.svg], { type: "image/svg+xml;charset=utf-8" }),
         );
@@ -107,19 +120,29 @@ export function useVectorizer() {
           lastMs: elapsedMs,
           threads,
           lastConfigKey: configKey,
+          activeConfigKey: null,
         }));
 
         return { ok: true, result, elapsedMs, threads, svgUrl: url };
       } catch (error) {
+        if (seq !== runSeq.current) {
+          return { ok: false, error: "Cancelled" };
+        }
         const message = error instanceof Error ? error.message : "Vectorization failed";
         if (message === "Cancelled") {
           setState((previous) => ({
             ...previous,
             status: previous.result ? "done" : previous.image ? "ready" : "empty",
+            activeConfigKey: null,
           }));
           return { ok: false, error: "Cancelled" };
         }
-        setState((previous) => ({ ...previous, status: "error", error: message }));
+        setState((previous) => ({
+          ...previous,
+          status: "error",
+          error: message,
+          activeConfigKey: null,
+        }));
         return { ok: false, error: message };
       }
     },
@@ -136,11 +159,20 @@ export function useVectorizer() {
   }, []);
 
   const cancel = useCallback(() => {
+    runSeq.current += 1;
     engine.current?.cancel();
+    setState((previous) => ({
+      ...previous,
+      status: previous.result ? "done" : previous.image ? "ready" : "empty",
+      activeConfigKey: null,
+    }));
   }, []);
 
   const clear = useCallback(() => {
-    engine.current?.cancel();
+    runSeq.current += 1;
+    if (engine.current?.busy) {
+      engine.current.cancel();
+    }
     release(previewUrl.current, resultUrl.current);
     imageRef.current = null;
     previewUrl.current = null;
@@ -149,9 +181,15 @@ export function useVectorizer() {
   }, [release]);
 
   useEffect(() => {
-    const current = engine.current;
+    const timer = window.setTimeout(() => {
+      const current = (engine.current ??= new Vectorizer());
+      current.warm();
+    }, 150);
+
     return () => {
-      current?.dispose();
+      window.clearTimeout(timer);
+      engine.current?.dispose();
+      engine.current = null;
       release(previewUrl.current, resultUrl.current);
     };
   }, [release]);
