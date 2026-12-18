@@ -1,0 +1,199 @@
+---
+import SiteFooter from "../../components/site/site-footer.astro";
+import SiteHeader from "../../components/site/site-header.astro";
+import Base from "../../layouts/base.astro";
+import { GUIDES, findGuide, guidePath, type Guide } from "../../lib/guides";
+
+export function getStaticPaths() {
+  return GUIDES.map((guide) => ({
+    params: { slug: guide.slug },
+    props: { guide },
+  }));
+}
+
+interface Props {
+  guide: Guide;
+}
+
+const { guide } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+const site = Astro.site ?? "https://atyb.dev";
+const canonicalUrl = new URL(`${base}${guidePath(guide.slug)}`, site).href;
+const homeUrl = new URL(`${base}/`, site).href;
+const imageUrl = new URL(`${base}/og-image.png`, site).href;
+const related = guide.related.map((slug) => findGuide(slug));
+const jsonLd = [
+  {
+    "@type": "WebPage",
+    name: guide.title,
+    description: guide.description,
+    url: canonicalUrl,
+    inLanguage: "en",
+    dateModified: "2026-12-19",
+    isPartOf: {
+      "@type": "WebSite",
+      name: "Webstorizer",
+      url: homeUrl,
+    },
+    primaryImageOfPage: imageUrl,
+  },
+  {
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      {
+        "@type": "ListItem",
+        position: 1,
+        name: "Webstorizer",
+        item: homeUrl,
+      },
+      {
+        "@type": "ListItem",
+        position: 2,
+        name: guide.heading,
+        item: canonicalUrl,
+      },
+    ],
+  },
+  {
+    "@type": "FAQPage",
+    mainEntity: guide.faq.map((item) => ({
+      "@type": "Question",
+      name: item.question,
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: item.answer,
+      },
+    })),
+  },
+];
+---
+
+<Base
+  title={guide.title}
+  description={guide.description}
+  canonical={canonicalUrl}
+  image={`${base}/og-image.png`}
+  imageAlt={`${guide.heading} with Webstorizer`}
+  type="article"
+  jsonLd={jsonLd}
+>
+  <SiteHeader />
+  <main class="studio-wrap max-w-4xl py-10 sm:py-14">
+    <nav aria-label="Breadcrumb" class="text-sm text-muted-foreground">
+      <ol class="flex flex-wrap items-center gap-2">
+        <li>
+          <a
+            href={`${base}/`}
+            class="rounded-ctl underline underline-offset-4 transition-colors duration-150 ease-out-strong hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          >
+            Webstorizer
+          </a>
+        </li>
+        <li aria-hidden="true">/</li>
+        <li aria-current="page">{guide.heading}</li>
+      </ol>
+    </nav>
+
+    <article class="mt-6">
+      <header class="max-w-3xl">
+        <h1 class="text-3xl leading-tight font-semibold tracking-tight sm:text-4xl">
+          {guide.heading}
+        </h1>
+        <p class="mt-4 text-lg leading-relaxed text-muted-foreground">{guide.lede}</p>
+        <div class="mt-6 flex flex-wrap items-center gap-3">
+          <a
+            href={`${base}/#studio`}
+            class="inline-flex h-10 items-center rounded-ctl bg-primary px-4 text-sm font-medium text-primary-foreground transition-colors duration-150 ease-out-strong hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          >
+            Open the studio
+          </a>
+          <span class="text-sm text-muted-foreground">Free. No upload. No account.</span>
+        </div>
+      </header>
+
+      <div class="mt-10 grid gap-10">
+        <section aria-labelledby="overview-heading">
+          <h2 id="overview-heading" class="text-2xl font-semibold tracking-tight">
+            What tracing changes
+          </h2>
+          <div class="mt-4 grid gap-4 text-base leading-relaxed text-muted-foreground">
+            {guide.intro.map((paragraph) => <p>{paragraph}</p>)}
+          </div>
+        </section>
+
+        <section class="surface p-5 sm:p-6" aria-labelledby="preset-heading">
+          <h2 id="preset-heading" class="text-xl font-semibold tracking-tight">
+            Recommended preset: {guide.preset.label}
+          </h2>
+          <p class="mt-2 text-base font-medium text-foreground">{guide.preset.hint}</p>
+          <p class="mt-2 text-sm leading-relaxed text-muted-foreground">{guide.preset.detail}</p>
+        </section>
+
+        <section aria-labelledby="steps-heading">
+          <h2 id="steps-heading" class="text-2xl font-semibold tracking-tight">
+            Step by step
+          </h2>
+          <ol class="mt-4 list-decimal space-y-3 pl-5 text-base leading-relaxed text-muted-foreground">
+            {guide.steps.map((step) => <li>{step}</li>)}
+          </ol>
+        </section>
+
+        <section aria-labelledby="settings-heading">
+          <h2 id="settings-heading" class="text-2xl font-semibold tracking-tight">
+            Settings that matter
+          </h2>
+          <dl class="mt-4 grid gap-3 sm:grid-cols-2">
+            {guide.settings.map((setting) => (
+              <div class="rounded-box border border-border bg-card p-4">
+                <dt class="text-sm font-semibold text-foreground">{setting.label}</dt>
+                <dd class="mt-1 font-mono text-sm text-primary tabular-nums">{setting.value}</dd>
+                <dd class="mt-2 text-sm leading-relaxed text-muted-foreground">{setting.note}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+
+        <section aria-labelledby="tips-heading">
+          <h2 id="tips-heading" class="text-2xl font-semibold tracking-tight">Practical tips</h2>
+          <ul class="mt-4 list-disc space-y-3 pl-5 text-base leading-relaxed text-muted-foreground">
+            {guide.tips.map((tip) => <li>{tip}</li>)}
+          </ul>
+        </section>
+
+        <section aria-labelledby="faq-heading">
+          <h2 id="faq-heading" class="text-2xl font-semibold tracking-tight">
+            Questions about this workflow
+          </h2>
+          <div class="mt-4 grid gap-5">
+            {guide.faq.map((item) => (
+              <div>
+                <h3 class="text-base font-semibold text-foreground">{item.question}</h3>
+                <p class="mt-1 text-base leading-relaxed text-muted-foreground">{item.answer}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section aria-labelledby="related-heading">
+          <h2 id="related-heading" class="text-2xl font-semibold tracking-tight">
+            Related guides
+          </h2>
+          <div class="mt-4 grid gap-4 sm:grid-cols-2">
+            {related.map((item) => (
+              <a
+                href={`${base}${guidePath(item.slug)}`}
+                class="surface block p-5 transition-colors duration-150 ease-out-strong hover:border-foreground/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              >
+                <span class="block text-base font-semibold text-foreground">{item.heading}</span>
+                <span class="mt-2 block text-sm leading-relaxed text-muted-foreground">
+                  {item.preset.hint}
+                </span>
+              </a>
+            ))}
+          </div>
+        </section>
+      </div>
+    </article>
+  </main>
+  <SiteFooter />
+</Base>

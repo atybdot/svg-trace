@@ -1,0 +1,33 @@
+User-Agent: *
+Allow: /
+
+# AI answer engines and assistants are allowed so Webstorizer can be found
+# and cited by ChatGPT, Claude, Perplexity, Copilot, Gemini, and AI Overviews.
+User-Agent: GPTBot
+Allow: /
+
+User-Agent: ChatGPT-User
+Allow: /
+
+User-Agent: OAI-SearchBot
+Allow: /
+
+User-Agent: ClaudeBot
+Allow: /
+
+User-Agent: Claude-Web
+Allow: /
+
+User-Agent: PerplexityBot
+Allow: /
+
+User-Agent: Google-Extended
+Allow: /
+
+User-Agent: Applebot-Extended
+Allow: /
+
+User-Agent: Bingbot
+Allow: /
+
+Sitemap: https://atyb.dev/svg-trace/sitemap.xml

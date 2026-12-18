@@ -1,0 +1,39 @@
+---
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+---
+
+<header class="studio-header">
+  <div class="studio-header-inner">
+    <a
+      href={`${base}/`}
+      class="flex min-w-0 items-center gap-2.5 rounded-ctl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+    >
+      <svg viewBox="0 0 32 32" aria-hidden="true" class="size-5 shrink-0 text-foreground">
+        <path
+          d="M9 21.5c0-6.5 4-10.5 14-10.5"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.4"
+          stroke-linecap="round"
+        />
+        <circle cx="9" cy="21.5" r="2.6" fill="currentColor" />
+        <circle cx="23" cy="11" r="2.6" fill="currentColor" />
+      </svg>
+      <span class="truncate text-xl leading-none font-bold tracking-tight">webstorizer</span>
+    </a>
+    <nav aria-label="Primary" class="flex shrink-0 items-center gap-4 text-sm">
+      <a
+        href={`${base}/#studio`}
+        class="rounded-ctl px-1 py-2 font-medium text-muted-foreground transition-colors duration-150 ease-out-strong hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+      >
+        Studio
+      </a>
+      <a
+        href={`${base}/#guides`}
+        class="rounded-ctl px-1 py-2 font-medium text-muted-foreground transition-colors duration-150 ease-out-strong hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+      >
+        Guides
+      </a>
+    </nav>
+  </div>
+</header>

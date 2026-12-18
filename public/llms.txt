@@ -1,0 +1,47 @@
+# Webstorizer
+
+> Webstorizer is a free, private raster-to-SVG converter that runs in the browser. It traces PNG, JPEG, WebP, GIF, and BMP images into editable SVG paths with a Rust image tracing engine compiled to WebAssembly. Files stay on the device.
+
+## What it does
+
+- Converts raster images to SVG paths and fills, not embedded bitmap images.
+- Accepts PNG, JPEG, WebP, GIF, and BMP files up to 25 MB.
+- Scales images to a maximum long edge of 2400 px before tracing.
+- Runs locally in a Web Worker with a Rayon thread pool of up to 8 threads. Requires WebAssembly and SharedArrayBuffer (COOP and COEP headers).
+- Exports SVG and formats the current result as React, Vue, or Svelte code.
+- Suggests color palettes and accepts custom palettes.
+- Supports presets for Auto, Clipart, Gradient, Photo, and Line art.
+- Requires no account and uploads no images. MIT licensed engine by Ateeb Ansari.
+
+## How to use the studio
+
+1. Open https://atyb.dev/svg-trace/ and drop an image, paste it, or choose a file.
+2. Pick a preset or adjust settings such as overlap, roundness, color tolerance, minimum area, color cap, background removal, and max size in KB.
+3. Copy or download the SVG, or open Code for SVG, React, Vue, or Svelte output.
+
+## Agent access
+
+The studio registers five WebMCP tools and exposes the same functions on `window.webstorizer`:
+
+- `vectorize_image`: trace an image from a CORS-enabled http(s) URL, data URL, or blob URL. Optional settings: `preset` (`auto`, `logo`, `photo`, `line`), `colors` (2-32), `detail` (0-4), `smoothing` (0-5), `remove_background` (boolean).
+- `revectorize`: run the current image again with new settings.
+- `get_state`: read the current image, settings, and result.
+- `get_svg`: return the full SVG markup, file name, and byte size.
+- `clear_image`: remove the current image and result.
+
+Example:
+
+```js
+await window.webstorizer.vectorize({ image_url: "https://example.com/logo.png", preset: "logo" });
+await window.webstorizer.getSvg();
+```
+
+Tool failures return `{ ok: false, error }` instead of throwing. Remote images fetched by `vectorize_image` must allow CORS.
+
+## Pages
+
+- [Webstorizer Studio](https://atyb.dev/svg-trace/): browser-based image to SVG converter and full studio.
+- [Logo to SVG guide](https://atyb.dev/svg-trace/guides/logo-to-svg/): Clipart preset, color cap, background removal, and cleanup for logos.
+- [Photo to SVG guide](https://atyb.dev/svg-trace/guides/photo-to-svg/): Photo and Gradient presets, color limits, and size control for photographs.
+- [Line art to SVG guide](https://atyb.dev/svg-trace/guides/line-art-to-svg/): Line preset, Centerline algorithm, and cleanup for sketches and ink.
+- [Sitemap](https://atyb.dev/svg-trace/sitemap.xml)

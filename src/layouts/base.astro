@@ -5,10 +5,31 @@ import manropeLatin from "@fontsource-variable/manrope/files/manrope-latin-wght-
 interface Props {
   title: string;
   description: string;
+  canonical?: string;
+  image?: string;
+  imageAlt?: string;
+  noindex?: boolean;
+  type?: "website" | "article";
+  jsonLd?: Record<string, unknown>[];
 }
 
-const { title, description } = Astro.props;
+const {
+  title,
+  description,
+  canonical,
+  image,
+  imageAlt = "Webstorizer turns raster images into editable SVG in the browser.",
+  noindex = false,
+  type = "website",
+  jsonLd = [],
+} = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+const site = Astro.site ?? new URL("https://atyb.dev");
+const canonicalUrl = canonical ?? new URL(Astro.url.pathname, site).href;
+const imageUrl = new URL(image ?? `${base}/og-image.png`, site).href;
+const structuredData = jsonLd.map((item) =>
+  JSON.stringify({ "@context": "https://schema.org", ...item }).replace(/</g, "\\u003c"),
+);
 ---
 
 <!doctype html>
@@ -18,17 +39,42 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    <meta
+      name="robots"
+      content={noindex ? "noindex, nofollow" : "index, follow, max-image-preview:large"}
+    />
     <meta name="color-scheme" content="light dark" />
     <meta name="page-type" content="software" />
     <meta name="site-kind" content="software" />
     <meta name="theme-color" content="#f3efe6" />
-    <meta property="og:type" content="website" />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="sitemap" type="application/xml" href={`${base}/sitemap.xml`} />
+    <link
+      rel="alternate"
+      type="text/plain"
+      href={`${base}/llms.txt`}
+      title="Webstorizer summary for AI assistants"
+    />
+    <meta property="og:type" content={type} />
+    <meta property="og:site_name" content="Webstorizer" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:url" content={canonicalUrl} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
+    <meta property="og:image" content={imageUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={imageAlt} />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={imageUrl} />
+    <meta name="twitter:image:alt" content={imageAlt} />
     <link rel="preload" href={manropeLatin} as="font" type="font/woff2" crossorigin />
     <link rel="icon" type="image/svg+xml" href={`${base}/favicon.svg`} />
-    <link rel="canonical" href="https://atyb.dev/svg-trace/" />
+    {structuredData.map((data) => (
+      <script type="application/ld+json" set:html={data} />
+    ))}
     <script is:inline>
       (() => {
         try {

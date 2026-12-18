@@ -8,6 +8,7 @@ const isolation = {
 };
 
 export default defineConfig({
+  site: "https://atyb.dev",
   output: "static",
   base: "/svg-trace",
   server: {

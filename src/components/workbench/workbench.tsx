@@ -660,7 +660,7 @@ export function Workbench() {
         }}
       />
 
-      <div className="studio-shell">
+      <div className="studio-shell" id="studio">
         <StudioHeader
           hasImage={Boolean(image)}
           hasResult={Boolean(result)}
