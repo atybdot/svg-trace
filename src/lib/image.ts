@@ -1,4 +1,4 @@
-export const MAX_EDGE = 1600;
+export const MAX_EDGE = 2400;
 export const MAX_BYTES = 25 * 1024 * 1024;
 
 const ACCEPTED_TYPES = new Set(["image/png", "image/jpeg", "image/webp", "image/gif", "image/bmp"]);

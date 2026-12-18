@@ -2,6 +2,7 @@
 /* eslint-disable */
 export const __wbg_wbg_rayon_poolbuilder_free: (a: number, b: number) => void;
 export const initThreadPool: (a: number) => any;
+export const suggest_palettes_json: (a: number, b: number, c: number, d: number) => [number, number, number, number];
 export const thread_count: () => number;
 export const vectorize_json: (a: number, b: number, c: number, d: number) => [number, number, number, number];
 export const wbg_rayon_poolbuilder_build: (a: number) => void;

@@ -126,6 +126,15 @@ export function useVectorizer() {
     [release],
   );
 
+  const suggestPalettes = useCallback(async (counts: number[]) => {
+    const image = imageRef.current;
+    if (!image) {
+      return [];
+    }
+    engine.current ??= new Vectorizer();
+    return engine.current.suggestPalettes(image.bytes.slice(0), counts);
+  }, []);
+
   const cancel = useCallback(() => {
     engine.current?.cancel();
   }, []);
@@ -147,5 +156,5 @@ export function useVectorizer() {
     };
   }, [release]);
 
-  return { ...state, load, run, cancel, clear };
+  return { ...state, load, run, suggestPalettes, cancel, clear };
 }

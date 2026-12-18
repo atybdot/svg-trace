@@ -48,12 +48,12 @@ Sign in once with `cf auth login`.
 
 ## How the tool works
 
-1. `prepareImage` decodes the file through `createImageBitmap`, applies EXIF orientation, and caps the long edge at 1600px. Lossless sources stay PNG, everything else becomes WebP.
+1. `prepareImage` decodes the file through `createImageBitmap`, applies EXIF orientation, and caps the long edge at 2400px. Lossless sources stay PNG, everything else becomes WebP.
 2. The bytes and a JSON config go to `src/lib/engine/worker.ts`, which initializes the wasm module once, starts the Rayon pool with up to 8 threads, and keeps both warm.
 3. The engine returns the full `VectorizeResult`: SVG markup, palette, timings, and the detected category.
 4. The SVG renders through an object URL so no untrusted markup is injected into the page.
 
-The worker calls `vectorize_json` from `rust/wasm/src/lib.rs`. One call at a time. Cancel terminates the worker and its thread pool, and the next run boots a fresh one.
+The worker calls `vectorize_json` and `suggest_palettes_json` from `rust/wasm/src/lib.rs`. One call at a time. Cancel terminates the worker and its thread pool, and the next run boots a fresh one.
 
 ## Agent tools
 
@@ -79,7 +79,7 @@ await window.webstorizer.getSvg();
 ## Limits
 
 - 25 MB per file.
-- Images are scaled to 1600px on the long edge before tracing.
+- Images are scaled to 2400px on the long edge before tracing.
 - Up to 8 wasm threads, capped from `navigator.hardwareConcurrency`.
 - Threads require cross-origin isolation. `public/_headers` sends COOP and COEP in production.
 - Photos can take several seconds. The worker keeps the UI responsive.
@@ -99,4 +99,4 @@ scripts/build-wasm.sh       nightly + wasm-pack build
 
 ## License
 
-MIT. The vendored engine keeps its own MIT license and attribution in `NOTICE`.
+MIT. The vendored engine keeps its own MIT license and attribution in `NOTICE`. Manrope is licensed under the SIL Open Font License 1.1.

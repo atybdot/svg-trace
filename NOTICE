@@ -2,14 +2,23 @@
 
 ## vector-core
 
-`rust/vector-core` is vendored from [dqev/rustorizer](https://github.com/dqev/rustorizer), MIT licensed.
+`rust/vector-core` is vendored from [dqev/rustorizer](https://github.com/dqev/rustorizer) at `9bbb21b`, MIT licensed.
 
 Copyright (c) 2026 Dev Chauhan.
 
 Local changes:
 
 - `src/lib.rs` stubs `std::time::Instant` on `wasm32-unknown-unknown`, since the target has no clock in std.
+- The upstream bounded image decoder, EXIF orientation, and 16k/512MB limits are kept.
 - `Cargo.toml` drops the dev-only `resvg` and `tiny-skia` dependencies and takes shared dependencies from this workspace.
 - Test fixtures are not included.
 
 The full license text is at `rust/vector-core/LICENSE`.
+
+## Manrope
+
+Manrope is loaded from `@fontsource-variable/manrope` (latin subset, variable weight 200 to 800) under the SIL Open Font License 1.1. The license ships with the package.
+
+## Reicon
+
+UI icons come from `reicon-react` (Reicon outline weight, 24px grid), MIT licensed. Reicon is by Dev Chauhan. The font is Manrope under the SIL Open Font License 1.1, loaded from `@fontsource-variable/manrope`.

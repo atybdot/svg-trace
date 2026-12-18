@@ -4,6 +4,11 @@
 export function initThreadPool(num_threads: number): Promise<any>;
 
 /**
+ * Suggest quantized color palettes for an encoded image.
+ */
+export function suggest_palettes_json(image: Uint8Array | number[], counts_json: string): string;
+
+/**
  * Number of threads in the Rayon pool. Useful for the readout in the UI.
  */
 export function thread_count(): number;
@@ -29,6 +34,7 @@ export type InitInput = RequestInfo | URL | Response | BufferSource | WebAssembl
 export interface InitOutput {
     readonly __wbg_wbg_rayon_poolbuilder_free: (a: number, b: number) => void;
     readonly initThreadPool: (a: number) => any;
+    readonly suggest_palettes_json: (a: number, b: number, c: number, d: number) => [number, number, number, number];
     readonly thread_count: () => number;
     readonly vectorize_json: (a: number, b: number, c: number, d: number) => [number, number, number, number];
     readonly wbg_rayon_poolbuilder_build: (a: number) => void;

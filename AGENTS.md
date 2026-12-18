@@ -24,8 +24,8 @@ ui-sdk parts are unstyled. Style them with Tailwind using their real state attri
 - Motion uses the tokens in `global.css`: `ease-out-strong`, `ease-smooth-out`, `ease-in-out-strong`. UI transitions stay under 300ms. Opens can be slower than closes.
 - Respect `prefers-reduced-motion`. The global rule already collapses animation for those users.
 - No gradients, no badges, no eyebrow labels. The artwork is the color on the page.
-- Corners are square. The radius token is 0 and components use `rounded-none`. Do not reintroduce `rounded-*` classes.
-- Type is Geist Sans. Numbers and stats use Geist Mono.
+- Corners follow the soft scale: cards use `rounded-box` (24px), controls use `rounded-ctl` (12px). Do not use arbitrary radii.
+- Type is Manrope everywhere: 600/700 for headings and the wordmark, 400/500 for UI and body, tabular numerals for stats.
 
 ## Theme
 
@@ -38,7 +38,7 @@ ui-sdk parts are unstyled. Style them with Tailwind using their real state attri
 - `VectorizeConfig` is a partial JSON object. Rust fills the rest with defaults.
 - Colors serialize as hex strings, not objects.
 - `timings.total_ms` is always `0` on wasm because the engine has no clock. The UI measures wall time in JS.
-- The wasm crate exposes `vectorize_json` and `thread_count` through wasm-bindgen, plus `init_thread_pool` from wasm-bindgen-rayon. Keep `src/lib/engine/types.ts` in sync.
+- The wasm crate exposes `vectorize_json`, `suggest_palettes_json`, and `thread_count` through wasm-bindgen, plus `init_thread_pool` from wasm-bindgen-rayon. Keep `src/lib/engine/types.ts` in sync.
 - The worker starts the pool with up to 8 threads. Threads need COOP and COEP. `astro.config.mjs` adds them in dev, `public/_headers` in production.
 - Rebuilding wasm needs the pinned nightly toolchain and `wasm-pack`. Do not replace this with a stable build, or atomics and std threads will not compile.
 

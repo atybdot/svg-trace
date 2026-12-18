@@ -64,13 +64,13 @@ export default defineConfig({
         },
       },
     ],
-    ignorePatterns: ["dist/**", ".astro/**", "rust/**", "node_modules/**"],
+    ignorePatterns: ["dist/**", ".astro/**", "rust/**", "src/lib/engine/pkg/**", "node_modules/**"],
   },
   fmt: {
     printWidth: 100,
     singleQuote: false,
     semi: true,
     sortImports: true,
-    ignorePatterns: ["dist/**", ".astro/**", "rust/**"],
+    ignorePatterns: ["dist/**", ".astro/**", "rust/**", "src/lib/engine/pkg/**"],
   },
 });

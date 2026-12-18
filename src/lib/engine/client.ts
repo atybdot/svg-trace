@@ -6,8 +6,13 @@ export interface RunOutput {
   threads: number;
 }
 
-interface Pending {
+interface PendingRun {
   resolve: (value: RunOutput) => void;
+  reject: (error: Error) => void;
+}
+
+interface PendingPalettes {
+  resolve: (value: string[][]) => void;
   reject: (error: Error) => void;
 }
 
@@ -19,7 +24,8 @@ interface Pending {
  */
 export class Vectorizer {
   private worker: Worker | null = null;
-  private pending = new Map<number, Pending>();
+  private runs = new Map<number, PendingRun>();
+  private palettes = new Map<number, PendingPalettes>();
   private nextId = 1;
 
   run(bytes: ArrayBuffer, config: VectorizeConfig): Promise<RunOutput> {
@@ -27,8 +33,19 @@ export class Vectorizer {
     const id = this.nextId++;
 
     return new Promise<RunOutput>((resolve, reject) => {
-      this.pending.set(id, { resolve, reject });
-      const request: EngineRequest = { id, bytes, config };
+      this.runs.set(id, { resolve, reject });
+      const request: EngineRequest = { id, op: "vectorize", bytes, config };
+      worker.postMessage(request, [bytes]);
+    });
+  }
+
+  suggestPalettes(bytes: ArrayBuffer, counts: number[]): Promise<string[][]> {
+    const worker = this.ensureWorker();
+    const id = this.nextId++;
+
+    return new Promise<string[][]>((resolve, reject) => {
+      this.palettes.set(id, { resolve, reject });
+      const request: EngineRequest = { id, op: "palettes", bytes, counts };
       worker.postMessage(request, [bytes]);
     });
   }
@@ -36,10 +53,14 @@ export class Vectorizer {
   cancel(): void {
     this.worker?.terminate();
     this.worker = null;
-    for (const pending of this.pending.values()) {
+    for (const pending of this.runs.values()) {
       pending.reject(new Error("Cancelled"));
     }
-    this.pending.clear();
+    for (const pending of this.palettes.values()) {
+      pending.reject(new Error("Cancelled"));
+    }
+    this.runs.clear();
+    this.palettes.clear();
   }
 
   dispose(): void {
@@ -55,29 +76,48 @@ export class Vectorizer {
 
     worker.addEventListener("message", (event: MessageEvent<EngineResponse>) => {
       const response = event.data;
-      const pending = this.pending.get(response.id);
+
+      if (response.op === "palettes") {
+        const pending = this.palettes.get(response.id);
+        if (!pending) {
+          return;
+        }
+        this.palettes.delete(response.id);
+        if (response.ok && response.palettes) {
+          pending.resolve(response.palettes);
+        } else {
+          pending.reject(new Error(response.ok ? "Palette sampling failed" : response.error));
+        }
+        return;
+      }
+
+      const pending = this.runs.get(response.id);
       if (!pending) {
         return;
       }
-      this.pending.delete(response.id);
+      this.runs.delete(response.id);
 
-      if (response.ok) {
+      if (response.ok && response.result) {
         pending.resolve({
           result: response.result,
           elapsedMs: response.elapsedMs,
           threads: response.threads,
         });
       } else {
-        pending.reject(new Error(response.error));
+        pending.reject(new Error(response.ok ? "Vectorization failed" : response.error));
       }
     });
 
     worker.addEventListener("error", (event) => {
       const error = new Error(event.message || "The engine stopped unexpectedly");
-      for (const pending of this.pending.values()) {
+      for (const pending of this.runs.values()) {
         pending.reject(error);
       }
-      this.pending.clear();
+      for (const pending of this.palettes.values()) {
+        pending.reject(error);
+      }
+      this.runs.clear();
+      this.palettes.clear();
       worker.terminate();
       this.worker = null;
     });

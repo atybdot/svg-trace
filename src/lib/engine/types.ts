@@ -40,6 +40,8 @@ export interface VectorizeConfig {
   min_area?: number;
   tolerance?: number;
   max_colors?: number | null;
+  /** Hex colors, for example `["#ffffff", "#111111"]`. */
+  custom_palette?: string[] | null;
   deantialiasing?: DeAntialiasing;
   noise_reduction?: NoiseReduction;
   upscale_2x?: boolean;
@@ -48,20 +50,51 @@ export interface VectorizeConfig {
   step_filter?: number;
   circle_detection?: boolean;
   alpha_threshold?: number;
+  crop?: { x: number; y: number; w: number; h: number } | null;
+  replace_transparency?: string | null;
+  chroma_key?: [string, number] | null;
+  drawing_thresholds?: {
+    black: [number, number] | null;
+    white: [number, number] | null;
+  } | null;
   remove_background?: boolean;
+  background_color?: string | null;
   background_threshold?: number;
   fit_gradients?: boolean;
   gradient_fit?: GradientFit;
   accent_recovery?: boolean;
   mrf_denoise?: boolean;
   sort?: SortMode;
+  curve_error_tol?: number | null;
+  emit_circle_primitives?: boolean;
+  centerline_min_spur?: number;
   target_max_bytes?: number | null;
+  paint_by_numbers?: { min_radius: number } | null;
+  debug_xray?: boolean;
+  standalone_xml?: boolean;
+  output_size?: { width: number; height: number; unit: string } | null;
+}
+
+export interface VectorPath {
+  id: string;
+  d: string;
+  segment_count: number;
+}
+
+export interface VectorLayer {
+  id: string;
+  fill: string | null;
+  stroke: string | null;
+  stroke_width_10x: number | null;
+  fill_rule: string;
+  paths: VectorPath[];
 }
 
 export interface VectorDocument {
   width: number;
   height: number;
   viewbox: string;
+  layers: VectorLayer[];
   svg: string;
 }
 
@@ -81,15 +114,24 @@ export interface VectorizeResult {
   timings: EngineTimings;
 }
 
-export interface EngineRequest {
-  id: number;
-  bytes: ArrayBuffer;
-  config: VectorizeConfig;
-}
+export type EngineRequest =
+  | {
+      id: number;
+      op: "vectorize";
+      bytes: ArrayBuffer;
+      config: VectorizeConfig;
+    }
+  | {
+      id: number;
+      op: "palettes";
+      bytes: ArrayBuffer;
+      counts: number[];
+    };
 
 export type EngineResponse =
   | {
       id: number;
+      op: "vectorize";
       ok: true;
       result: VectorizeResult;
       elapsedMs: number;
@@ -97,6 +139,15 @@ export type EngineResponse =
     }
   | {
       id: number;
+      op: "palettes";
+      ok: true;
+      palettes: string[][];
+      elapsedMs: number;
+      threads: number;
+    }
+  | {
+      id: number;
+      op: "vectorize" | "palettes";
       ok: false;
       error: string;
       elapsedMs: number;

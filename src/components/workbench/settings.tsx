@@ -1,231 +1,207 @@
-import { CpuIcon, LoaderCircleIcon } from "lucide-react";
-import type { ReactNode } from "react";
+import { SelectField } from "@/components/ui/select";
+import {
+  ALGORITHM_OPTIONS,
+  DEANTIALIAS_OPTIONS,
+  GRADIENT_OPTIONS,
+  MAX_COLOR_OPTIONS,
+  MODEL_OPTIONS,
+  NOISE_OPTIONS,
+  UPSCALE_OPTIONS,
+  setStudioField,
+  type StudioState,
+} from "@/lib/studio-config";
 
-import { Button } from "@/components/ui/button";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { Separator } from "@/components/ui/separator";
-import { Slider } from "@/components/ui/slider";
-import { Switch } from "@/components/ui/switch";
-import type { VectorizeResult } from "@/lib/engine/types";
-import {
-  DETAIL_LABELS,
-  PRESETS,
-  SMOOTHING_LABELS,
-  findPreset,
-  type Adjustments,
-  type PresetId,
-} from "@/lib/presets";
+import { NumberField, RangeField, ToggleField } from "./controls";
 
 interface SettingsProps {
-  adjustments: Adjustments;
-  result: VectorizeResult | null;
-  running: boolean;
-  canRun: boolean;
-  dirty: boolean;
-  error: string | null;
-  label: string;
-  shortcut: string;
-  threads: number | null;
-  onChange: (next: Adjustments) => void;
-  onPreset: (preset: PresetId) => void;
-  onReset: () => void;
-  onRun: () => void;
+  state: StudioState;
+  onChange: (next: StudioState) => void;
 }
 
-function Field({ label, value, children }: { label: string; value: string; children: ReactNode }) {
+function numberOr(value: string, fallback: number) {
+  const number = Number(value);
+  return Number.isFinite(number) ? Math.max(0, number) : fallback;
+}
+
+export function SettingsForm({ state, onChange }: SettingsProps) {
+  const maxColorOptions = [
+    { value: "auto", label: "Auto" },
+    ...MAX_COLOR_OPTIONS.map((count) => ({ value: String(count), label: String(count) })),
+  ];
+
   return (
-    <div>
-      <div className="flex items-baseline justify-between gap-3">
-        <span className="text-sm">{label}</span>
-        <span className="font-mono text-xs tabular-nums text-muted-foreground">{value}</span>
-      </div>
-      <div className="mt-3">{children}</div>
+    <div className="grid gap-x-8 gap-y-4 px-4 py-4 sm:grid-cols-2">
+      <SelectField
+        label="Model"
+        value={state.model}
+        options={MODEL_OPTIONS}
+        onChange={(value) => {
+          onChange(setStudioField(state, "model", value as StudioState["model"]));
+        }}
+      />
+      <SelectField
+        label="Algorithm"
+        value={state.algorithm}
+        options={ALGORITHM_OPTIONS}
+        onChange={(value) => {
+          onChange(setStudioField(state, "algorithm", value as StudioState["algorithm"]));
+        }}
+      />
+      <RangeField
+        label="Overlap"
+        value={state.overlap_px}
+        min={1}
+        max={5}
+        onChange={(value) => {
+          onChange(setStudioField(state, "overlap_px", value));
+        }}
+        format={(value) => `${value} px`}
+      />
+      <RangeField
+        label="Roundness"
+        value={state.roundness}
+        min={0}
+        max={5}
+        onChange={(value) => {
+          onChange(setStudioField(state, "roundness", value));
+        }}
+      />
+      <RangeField
+        label="Color tolerance"
+        value={state.tolerance}
+        min={0}
+        max={100}
+        onChange={(value) => {
+          onChange(setStudioField(state, "tolerance", value));
+        }}
+        format={(value) => `${value}%`}
+      />
+      <ToggleField
+        label="Remove background"
+        checked={state.remove_background}
+        onChange={(checked) => {
+          onChange(setStudioField(state, "remove_background", checked));
+        }}
+      />
+
+      <NumberField
+        label="Min area"
+        unit="px²"
+        value={String(state.min_area)}
+        step={0.1}
+        onChange={(value) => {
+          onChange(setStudioField(state, "min_area", numberOr(value, state.min_area)));
+        }}
+      />
+      <SelectField
+        label="De-antialias"
+        value={state.deantialiasing}
+        options={DEANTIALIAS_OPTIONS}
+        onChange={(value) => {
+          onChange(setStudioField(state, "deantialiasing", value as StudioState["deantialiasing"]));
+        }}
+      />
+      <SelectField
+        label="Denoise"
+        value={state.noise_reduction}
+        options={NOISE_OPTIONS}
+        onChange={(value) => {
+          onChange(
+            setStudioField(state, "noise_reduction", value as StudioState["noise_reduction"]),
+          );
+        }}
+      />
+      <ToggleField
+        label="Circle detection"
+        checked={state.circle_detection}
+        onChange={(checked) => {
+          onChange(setStudioField(state, "circle_detection", checked));
+        }}
+      />
+      <ToggleField
+        label="Emit circle elements"
+        checked={state.emit_circle_primitives}
+        onChange={(checked) => {
+          onChange(setStudioField(state, "emit_circle_primitives", checked));
+        }}
+      />
+      <ToggleField
+        label="MRF edge cleanup"
+        checked={state.mrf_denoise}
+        onChange={(checked) => {
+          onChange(setStudioField(state, "mrf_denoise", checked));
+        }}
+      />
+      <ToggleField
+        label="Accent recovery"
+        checked={state.accent_recovery}
+        onChange={(checked) => {
+          onChange(setStudioField(state, "accent_recovery", checked));
+        }}
+      />
+
+      <SelectField
+        label="Color cap"
+        value={state.max_colors === null ? "auto" : String(state.max_colors)}
+        options={maxColorOptions}
+        onChange={(value) => {
+          onChange(setStudioField(state, "max_colors", value === "auto" ? null : Number(value)));
+        }}
+      />
+      <SelectField
+        label="Gradients"
+        value={state.gradient_fit}
+        options={GRADIENT_OPTIONS}
+        onChange={(value) => {
+          onChange(setStudioField(state, "gradient_fit", value as StudioState["gradient_fit"]));
+        }}
+      />
+
+      <NumberField
+        label="Max size"
+        unit="KB"
+        value={state.max_bytes_kb === null ? "" : String(state.max_bytes_kb)}
+        placeholder="No limit"
+        min={1}
+        onChange={(value) => {
+          onChange(
+            setStudioField(
+              state,
+              "max_bytes_kb",
+              value === "" ? null : numberOr(value, state.max_bytes_kb ?? 0),
+            ),
+          );
+        }}
+      />
+      <SelectField
+        label="Upscale"
+        value={state.upscale}
+        options={UPSCALE_OPTIONS}
+        onChange={(value) => {
+          onChange(setStudioField(state, "upscale", value as StudioState["upscale"]));
+        }}
+      />
+      <ToggleField
+        label="Paint by numbers"
+        checked={state.paint_by_numbers}
+        onChange={(checked) => {
+          onChange(setStudioField(state, "paint_by_numbers", checked));
+        }}
+      />
+      <ToggleField
+        label="X-ray overlay"
+        checked={state.debug_xray}
+        onChange={(checked) => {
+          onChange(setStudioField(state, "debug_xray", checked));
+        }}
+      />
+      <ToggleField
+        label="Standalone XML"
+        checked={state.standalone_xml}
+        onChange={(checked) => {
+          onChange(setStudioField(state, "standalone_xml", checked));
+        }}
+      />
     </div>
-  );
-}
-
-export function Settings({
-  adjustments,
-  result,
-  running,
-  canRun,
-  dirty,
-  error,
-  label,
-  shortcut,
-  threads,
-  onChange,
-  onPreset,
-  onReset,
-  onRun,
-}: SettingsProps) {
-  const preset = findPreset(adjustments.preset);
-
-  return (
-    <aside className="rounded-none border bg-card p-5">
-      <div className="flex items-center justify-between gap-3">
-        <h2 className="text-sm font-medium">Settings</h2>
-        <Button variant="ghost" size="xs" onClick={onReset}>
-          Reset
-        </Button>
-      </div>
-
-      <div className="mt-4">
-        <div className="flex items-center justify-between gap-3">
-          <span id="preset-label" className="text-sm">
-            Preset
-          </span>
-          <Select
-            value={adjustments.preset}
-            items={PRESETS.map((option) => ({ value: option.id, label: option.label }))}
-            onValueChange={(value) => {
-              if (value) {
-                onPreset(value as PresetId);
-              }
-            }}
-          >
-            <SelectTrigger size="sm" aria-labelledby="preset-label" className="w-32">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {PRESETS.map((option) => (
-                <SelectItem key={option.id} value={option.id}>
-                  {option.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-        <p className="mt-2 min-h-8 text-xs leading-relaxed text-muted-foreground">{preset.hint}</p>
-      </div>
-
-      <Separator className="my-4" />
-
-      <div className="space-y-5">
-        <Field label="Colors" value={String(adjustments.colors)}>
-          <Slider
-            ariaLabel="Colors"
-            value={[adjustments.colors]}
-            min={2}
-            max={32}
-            step={1}
-            onValueChange={(value) => {
-              const next = Array.isArray(value) ? value[0] : value;
-              onChange({ ...adjustments, colors: next });
-            }}
-          />
-        </Field>
-
-        <Field label="Detail" value={DETAIL_LABELS[adjustments.detail]}>
-          <Slider
-            ariaLabel="Detail"
-            value={[adjustments.detail]}
-            min={0}
-            max={4}
-            step={1}
-            onValueChange={(value) => {
-              const next = Array.isArray(value) ? value[0] : value;
-              onChange({ ...adjustments, detail: next });
-            }}
-          />
-        </Field>
-
-        <Field label="Smoothing" value={SMOOTHING_LABELS[adjustments.smoothing]}>
-          <Slider
-            ariaLabel="Smoothing"
-            value={[adjustments.smoothing]}
-            min={0}
-            max={5}
-            step={1}
-            onValueChange={(value) => {
-              const next = Array.isArray(value) ? value[0] : value;
-              onChange({ ...adjustments, smoothing: next });
-            }}
-          />
-        </Field>
-      </div>
-
-      <label className="mt-5 flex cursor-pointer items-center justify-between gap-4">
-        <span>
-          <span className="block text-sm">Remove background</span>
-          <span className="mt-0.5 block text-xs leading-relaxed text-muted-foreground">
-            Drops the flat color around the subject.
-          </span>
-        </span>
-        <Switch
-          checked={adjustments.removeBackground}
-          onCheckedChange={(checked) => onChange({ ...adjustments, removeBackground: checked })}
-        />
-      </label>
-
-      <Button
-        size="lg"
-        className="mt-5 h-11 w-full justify-between"
-        disabled={!canRun}
-        onClick={onRun}
-      >
-        <span className="flex items-center gap-2">
-          {running ? <LoaderCircleIcon className="animate-spin" /> : null}
-          {label}
-        </span>
-        {!running && !result ? (
-          <kbd
-            aria-hidden="true"
-            className="rounded-none bg-primary-foreground/15 px-1.5 py-0.5 font-mono text-xs font-normal"
-          >
-            {shortcut}
-          </kbd>
-        ) : null}
-      </Button>
-
-      {dirty && !running ? (
-        <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-          Settings changed. Apply to update the SVG.
-        </p>
-      ) : null}
-
-      {error ? (
-        <p role="alert" className="mt-2 text-xs leading-relaxed text-destructive">
-          {error}
-        </p>
-      ) : null}
-
-      <p className="mt-3 flex items-center gap-1.5 text-xs text-muted-foreground">
-        <CpuIcon className="size-3.5" strokeWidth={1.75} aria-hidden />
-        {threads && threads > 1
-          ? `Runs on ${threads} threads in your browser.`
-          : "Runs in a worker on your device."}
-      </p>
-
-      {result && result.colors.length > 0 ? (
-        <>
-          <Separator className="my-5" />
-          <div className="flex items-baseline justify-between gap-3">
-            <span className="text-sm">Palette</span>
-            <span className="font-mono text-xs tabular-nums text-muted-foreground">
-              {result.colors.length}
-            </span>
-          </div>
-          <div className="mt-3 flex flex-wrap gap-1.5">
-            {result.colors.slice(0, 32).map((color, index) => {
-              return (
-                <span
-                  key={`${color.fill}-${index}`}
-                  className="size-4 rounded-none ring-1 ring-foreground/15 ring-inset"
-                  style={{ backgroundColor: color.fill }}
-                  title={`${color.fill} · ${color.area_pct.toFixed(1)}%`}
-                />
-              );
-            })}
-          </div>
-        </>
-      ) : null}
-    </aside>
   );
 }

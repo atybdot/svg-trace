@@ -1,0 +1,180 @@
+import { useCallback, useState } from "react";
+
+import { Button } from "@/components/ui/button";
+import {
+  CheckIcon,
+  CopyIcon,
+  DownloadIcon,
+  RotateCcwIcon,
+  ThemeMoonIcon,
+  ThemeSunIcon,
+  UploadIcon,
+} from "@/components/ui/icons";
+import { IconSwap } from "@/components/workbench/controls";
+
+interface StudioHeaderProps {
+  hasImage: boolean;
+  hasResult: boolean;
+  preparing: boolean;
+  running: boolean;
+  copied: boolean;
+  onOpen: () => void;
+  onCopy: () => void;
+  onStartOver: () => void;
+  onDownload: () => void;
+}
+
+function ThemeToggle() {
+  const [dark, setDark] = useState(() =>
+    typeof document === "undefined" ? false : document.documentElement.classList.contains("dark"),
+  );
+
+  const apply = useCallback((next: boolean, persist: boolean) => {
+    const root = document.documentElement;
+    root.classList.toggle("dark", next);
+    root.style.colorScheme = next ? "dark" : "light";
+    setDark(next);
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) {
+      meta.setAttribute("content", next ? "#15130f" : "#f3efe6");
+    }
+    if (persist) {
+      try {
+        localStorage.setItem("theme", next ? "dark" : "light");
+      } catch {
+        // Private mode can refuse storage. The class still applies.
+      }
+    }
+  }, []);
+
+  const toggle = useCallback(() => {
+    const next = !document.documentElement.classList.contains("dark");
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      document.documentElement.classList.add("theme-transition");
+      window.setTimeout(() => document.documentElement.classList.remove("theme-transition"), 260);
+    }
+    apply(next, true);
+  }, [apply]);
+
+  const label = dark ? "Switch to light theme" : "Switch to dark theme";
+
+  return (
+    <Button
+      variant="ghost"
+      size="icon"
+      className="relative"
+      onClick={toggle}
+      aria-label={label}
+      title={label}
+    >
+      <ThemeSunIcon aria-hidden="true" />
+      <ThemeMoonIcon aria-hidden="true" />
+    </Button>
+  );
+}
+
+export function StudioHeader({
+  hasImage,
+  hasResult,
+  preparing,
+  running,
+  copied,
+  onOpen,
+  onCopy,
+  onStartOver,
+  onDownload,
+}: StudioHeaderProps) {
+  return (
+    <header className="studio-header">
+      <div className="studio-header-inner">
+        <a
+          href="/"
+          className="flex min-w-0 items-center gap-2.5 rounded-ctl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        >
+          <svg viewBox="0 0 32 32" aria-hidden="true" className="size-5 shrink-0 text-foreground">
+            <path
+              d="M9 21.5c0-6.5 4-10.5 14-10.5"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.4"
+              stroke-linecap="round"
+            />
+            <circle cx="9" cy="21.5" r="2.6" fill="currentColor" />
+            <circle cx="23" cy="11" r="2.6" fill="currentColor" />
+          </svg>
+          <span className="truncate text-xl leading-none font-bold tracking-tight">
+            webstorizer
+          </span>
+        </a>
+
+        <div className="flex shrink-0 items-center gap-1.5">
+          <div className="hidden items-center gap-1.5 md:flex">
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={onOpen}
+              aria-label="Open image"
+              title="Open image"
+              disabled={preparing || running}
+            >
+              <UploadIcon />
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={onCopy}
+              aria-label={copied ? "SVG copied" : "Copy SVG"}
+              title="Copy SVG"
+              disabled={!hasResult}
+            >
+              <IconSwap swapped={copied} first={<CopyIcon />} second={<CheckIcon />} />
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={onStartOver}
+              aria-label="Start over"
+              title="Start over"
+              disabled={!hasImage}
+            >
+              <RotateCcwIcon />
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={onDownload}
+              disabled={!hasResult}
+              aria-label="Download SVG"
+            >
+              <DownloadIcon />
+              <span className="hidden lg:inline">Download</span>
+            </Button>
+          </div>
+          <div className="flex items-center gap-1.5 md:hidden">
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={onOpen}
+              aria-label="Open image"
+              title="Open image"
+              disabled={preparing || running}
+            >
+              <UploadIcon />
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={onDownload}
+              disabled={!hasResult}
+              aria-label="Download SVG"
+              title="Download SVG"
+            >
+              <DownloadIcon />
+            </Button>
+          </div>
+          <ThemeToggle />
+        </div>
+      </div>
+    </header>
+  );
+}
