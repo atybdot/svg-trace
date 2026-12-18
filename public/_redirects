@@ -1,0 +1,7 @@
+/ /svg-trace/ 301
+/webstorizer /svg-trace 301
+/webstorizer/* /svg-trace 301
+/vectorize /svg-trace 301
+/vectorize/* /svg-trace 301
+/studio /svg-trace 301
+/studio/* /svg-trace 301

@@ -14,7 +14,7 @@
     "test": "vp test run",
     "doctor": "react-doctor",
     "wasm": "bash scripts/build-wasm.sh",
-    "deploy": "pnpm build && cf deploy ./dist && cf workers triggers deploy --prebuilt"
+    "deploy": "pnpm build && cf deploy ./dist"
   },
   "dependencies": {
     "@astrojs/react": "^7.1.9",
