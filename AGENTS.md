@@ -8,6 +8,7 @@
 - `pnpm test` runs the Vitest suite.
 - `pnpm wasm` rebuilds the engine. Only needed after changing `rust/`.
 - `pnpm deploy` builds and deploys with `cf deploy ./dist`.
+- Pushes to `main` auto-deploy through Cloudflare Workers Builds. Do not deploy manually unless asked.
 
 Do not run `cf build` or `cf dev` here. Astro 7 does not build through the `cf` beta yet, so the project builds with Astro and deploys the output directory.
 

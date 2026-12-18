@@ -4,8 +4,7 @@ export default defineConfig(({ isPreview }) => ({
   worker: {
     name: "webstorizer",
     compatibilityDate: "2026-12-02",
-    domains: ["webstorizer.atyb.dev"],
-    workersDev: true,
+    workersDev: false,
     assets: {
       notFoundHandling: "404-page",
       basePath: "/svg-trace",

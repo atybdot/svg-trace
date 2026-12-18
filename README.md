@@ -2,7 +2,7 @@
 
 Turn raster images into clean, editable SVG in the browser. No upload, no account, no install.
 
-Live at https://webstorizer.atybdot.workers.dev.
+Live at https://atyb.dev/svg-trace/.
 
 The tracing engine is the Rustorizer core, compiled to WebAssembly with a real Rayon thread pool and run in a Web Worker. Everything happens on the device.
 
@@ -37,6 +37,10 @@ pnpm wasm
 This installs the pinned nightly toolchain (`nightly-2025-11-15`), rebuilds std with atomics, and runs `wasm-pack` in web mode. It needs `rustup` and takes a few minutes the first time.
 
 ## Deploy
+
+Pushes to `main` build and deploy automatically through Cloudflare Workers Builds. The Worker serves the static output only at `atyb.dev/svg-trace`.
+
+For a manual deploy:
 
 ```sh
 pnpm deploy
