@@ -1,7 +1,38 @@
 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 200 200">
   <defs>
-    <mask id="flower-mask" width="200" height="194" x="0" y="3" maskUnits="userSpaceOnUse" style="mask-type:alpha">
-      <path fill="#fff" d="M70.653 47.07c10.637-26.427 48.056-26.427 58.695 0a18.77 18.77 0 0 0 16.139 11.706c28.37 1.92 40 37.479 18.154 55.686a18.73 18.73 0 0 0-6.167 18.963c6.956 27.58-23.381 49.494-47.485 34.4a18.86 18.86 0 0 0-19.978 0c-24.104 15.094-54.44-6.82-47.485-34.4a18.73 18.73 0 0 0-6.166-18.963C14.513 96.255 26.142 60.696 54.513 58.776a18.77 18.77 0 0 0 16.14-11.706"/>
+    <clipPath id="flower-right-clip">
+      <rect x="100" y="0" width="100" height="200"/>
+    </clipPath>
+    <mask id="flower-split-mask" width="200" height="200" x="0" y="0" maskUnits="userSpaceOnUse" style="mask-type:alpha">
+      <g fill="#fff">
+        <g clip-path="url(#flower-right-clip)">
+          <path d="M70.653 47.07c10.637-26.427 48.056-26.427 58.695 0a18.77 18.77 0 0 0 16.139 11.706c28.37 1.92 40 37.479 18.154 55.686a18.73 18.73 0 0 0-6.167 18.963c6.956 27.58-23.381 49.494-47.485 34.4a18.86 18.86 0 0 0-19.978 0c-24.104 15.094-54.44-6.82-47.485-34.4a18.73 18.73 0 0 0-6.166-18.963C14.513 96.255 26.142 60.696 54.513 58.776a18.77 18.77 0 0 0 16.14-11.706"/>
+        </g>
+        <rect x="85" y="24" width="15" height="15"/>
+        <rect x="85" y="43" width="15" height="15"/>
+        <rect x="66" y="43" width="15" height="15"/>
+        <rect x="85" y="62" width="15" height="15"/>
+        <rect x="66" y="62" width="15" height="15"/>
+        <rect x="47" y="62" width="15" height="15"/>
+        <rect x="28" y="62" width="15" height="15"/>
+        <rect x="85" y="81" width="15" height="15"/>
+        <rect x="66" y="81" width="15" height="15"/>
+        <rect x="47" y="81" width="15" height="15"/>
+        <rect x="28" y="81" width="15" height="15"/>
+        <rect x="85" y="100" width="15" height="15"/>
+        <rect x="66" y="100" width="15" height="15"/>
+        <rect x="47" y="100" width="15" height="15"/>
+        <rect x="28" y="100" width="15" height="15"/>
+        <rect x="85" y="119" width="15" height="15"/>
+        <rect x="66" y="119" width="15" height="15"/>
+        <rect x="47" y="119" width="15" height="15"/>
+        <rect x="85" y="138" width="15" height="15"/>
+        <rect x="66" y="138" width="15" height="15"/>
+        <rect x="47" y="138" width="15" height="15"/>
+        <rect x="85" y="157" width="15" height="15"/>
+        <rect x="66" y="157" width="15" height="15"/>
+        <rect x="47" y="157" width="15" height="15"/>
+      </g>
     </mask>
     <filter id="flower-blur" width="387" height="433" x="-89" y="-107" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse">
       <feFlood flood-opacity="0" result="BackgroundImageFix"/>
@@ -9,7 +40,7 @@
       <feGaussianBlur result="effect1_foregroundBlur" stdDeviation="40"/>
     </filter>
   </defs>
-  <g mask="url(#flower-mask)">
+  <g mask="url(#flower-split-mask)">
     <rect width="200" height="200" fill="#fff"/>
     <rect width="200" height="200" fill="#fff500" fill-opacity=".44"/>
     <g filter="url(#flower-blur)">
