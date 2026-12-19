@@ -42,7 +42,7 @@ function ThemeToggle() {
     setDark(next);
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) {
-      meta.setAttribute("content", next ? "#15130f" : "#f3efe6");
+      meta.setAttribute("content", next ? "#160d12" : "#fff3e8");
     }
     if (persist) {
       try {

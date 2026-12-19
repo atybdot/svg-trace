@@ -1,6 +1,21 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <rect width="32" height="32" rx="7" fill="#171717"/>
-  <path d="M9 21.5c0-6.5 4-10.5 14-10.5" fill="none" stroke="#fcfcfb" stroke-width="2.4" stroke-linecap="round"/>
-  <circle cx="9" cy="21.5" r="2.6" fill="#fcfcfb"/>
-  <circle cx="23" cy="11" r="2.6" fill="#fcfcfb"/>
+<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 200 200">
+  <defs>
+    <mask id="flower-mask" width="200" height="194" x="0" y="3" maskUnits="userSpaceOnUse" style="mask-type:alpha">
+      <path fill="#fff" d="M70.653 47.07c10.637-26.427 48.056-26.427 58.695 0a18.77 18.77 0 0 0 16.139 11.706c28.37 1.92 40 37.479 18.154 55.686a18.73 18.73 0 0 0-6.167 18.963c6.956 27.58-23.381 49.494-47.485 34.4a18.86 18.86 0 0 0-19.978 0c-24.104 15.094-54.44-6.82-47.485-34.4a18.73 18.73 0 0 0-6.166-18.963C14.513 96.255 26.142 60.696 54.513 58.776a18.77 18.77 0 0 0 16.14-11.706"/>
+    </mask>
+    <filter id="flower-blur" width="387" height="433" x="-89" y="-107" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse">
+      <feFlood flood-opacity="0" result="BackgroundImageFix"/>
+      <feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+      <feGaussianBlur result="effect1_foregroundBlur" stdDeviation="40"/>
+    </filter>
+  </defs>
+  <g mask="url(#flower-mask)">
+    <rect width="200" height="200" fill="#fff"/>
+    <rect width="200" height="200" fill="#fff500" fill-opacity=".44"/>
+    <g filter="url(#flower-blur)">
+      <ellipse cx="106" cy="22.5" fill="#FF2A6D" rx="88" ry="49.5"/>
+      <ellipse cx="55.5" cy="160" fill="#FF58E4" rx="64.5" ry="45"/>
+      <path fill="#FF7A00" d="M218 126H100v120h118z"/>
+    </g>
+  </g>
 </svg>

@@ -50,12 +50,12 @@
 :root {
   color-scheme: light;
 
-  /* Five colour tokens. Everything else derives from these. */
-  --ink: #1d1a16;
-  --paper: #f3efe6;
-  --sheet: #fffdf8;
-  --brand: #c8451d;
-  --alarm: #b42318;
+  /* Five colour tokens sampled from the flower mark. Everything else derives from these. */
+  --ink: #24151b;
+  --paper: #fff3e8;
+  --sheet: #fffaf6;
+  --brand: #d43158;
+  --alarm: #b51f42;
 
   --background: var(--paper);
   --foreground: var(--ink);
@@ -82,11 +82,11 @@
   --radius: 0.75rem;
 
   /* Image-backdrop neutrals. Only used behind artwork. */
-  --viewer-light: #f7f3ea;
-  --viewer-dark: #0e0d0b;
-  --viewer-mid: #7a7468;
-  --viewer-ink: #3b352c;
-  --viewer-paper: #ece6da;
+  --viewer-light: #fff7f0;
+  --viewer-dark: #120b10;
+  --viewer-mid: #8d737a;
+  --viewer-ink: #3b2029;
+  --viewer-paper: #f6e8de;
 
   /* 4px spacing scale */
   --space-1: 0.25rem;
@@ -102,11 +102,11 @@
 .dark {
   color-scheme: dark;
 
-  --ink: #f6f1e8;
-  --paper: #15130f;
-  --sheet: #201d18;
-  --brand: #f07a45;
-  --alarm: #ff6b6b;
+  --ink: #fff2ea;
+  --paper: #160d12;
+  --sheet: #2a1821;
+  --brand: #ff7e84;
+  --alarm: #ff6f86;
 
   --background: var(--paper);
   --foreground: var(--ink);

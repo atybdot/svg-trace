@@ -46,7 +46,7 @@ const structuredData = jsonLd.map((item) =>
     <meta name="color-scheme" content="light dark" />
     <meta name="page-type" content="software" />
     <meta name="site-kind" content="software" />
-    <meta name="theme-color" content="#f3efe6" />
+    <meta name="theme-color" content="#fff3e8" />
     <link rel="canonical" href={canonicalUrl} />
     <link rel="sitemap" type="application/xml" href={`${base}/sitemap.xml`} />
     <link
@@ -87,7 +87,7 @@ const structuredData = jsonLd.map((item) =>
           root.style.colorScheme = dark ? "dark" : "light";
           const meta = document.querySelector('meta[name="theme-color"]');
           if (meta) {
-            meta.setAttribute("content", dark ? "#15130f" : "#f3efe6");
+            meta.setAttribute("content", dark ? "#160d12" : "#fff3e8");
           }
         } catch {
           // No storage access. Render the light theme.
