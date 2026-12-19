@@ -31,14 +31,14 @@ export interface Guide {
 export const GUIDES: Guide[] = [
   {
     slug: "logo-to-svg",
-    title: "Logo to SVG Converter in Your Browser | Webstorizer",
+    title: "Logo to SVG Converter in Your Browser | webstorizer",
     description:
       "Turn a PNG or JPEG logo into clean, editable SVG paths with the Clipart preset. Private browser tracing, no upload, free to use.",
     heading: "Convert a logo to SVG in your browser",
-    lede: "Logos, icons, and wordmarks with flat colors trace into tidy SVG shapes. Webstorizer's Clipart preset groups similar pixels and fits vector paths to the edges, then you can copy the SVG or export it as a React, Vue, or Svelte component.",
+    lede: "Logos, icons, and wordmarks with flat colors trace into tidy SVG shapes. webstorizer's Clipart preset groups similar pixels and fits vector paths to the edges, then you can copy the SVG or export it as a React, Vue, or Svelte component.",
     intro: [
       "A raster logo is a grid of pixels, so enlarging it softens edges. Tracing replaces that grid with paths and fills. The result stays sharp at any size and can be edited in a vector editor or in code.",
-      "Webstorizer runs the tracing engine locally through WebAssembly. Your logo is never uploaded. The Clipart preset is built for flat shapes and small palettes, and the color tolerance and minimum area controls let you drop compression noise before export.",
+      "webstorizer runs the tracing engine locally through WebAssembly. Your logo is never uploaded. The Clipart preset is built for flat shapes and small palettes, and the color tolerance and minimum area controls let you drop compression noise before export.",
     ],
     preset: {
       label: "Clipart",
@@ -104,7 +104,7 @@ export const GUIDES: Guide[] = [
           "Yes. Turn on Remove background in Settings if you want a transparent SVG. If the background is part of the mark, leave it off and keep the white fill as a shape.",
       },
       {
-        question: "Does Webstorizer upload my logo?",
+        question: "Does webstorizer upload my logo?",
         answer:
           "No. The file is decoded and traced in your browser with a WebAssembly worker. Nothing is sent to a server.",
       },
@@ -113,14 +113,14 @@ export const GUIDES: Guide[] = [
   },
   {
     slug: "photo-to-svg",
-    title: "Photo to SVG Converter in Your Browser | Webstorizer",
+    title: "Photo to SVG Converter in Your Browser | webstorizer",
     description:
       "Turn a photo into a stylized SVG with the Photo or Gradient preset. Browser-only image tracing with no upload, free to use.",
     heading: "Convert a photo to SVG",
     lede: "Tracing a photograph produces a stylized vector image made of layered shapes, not a photoreal copy. Use the Photo preset for poster-like color blocks or the Gradient preset when smooth shading needs to survive the conversion.",
     intro: [
       "A photo contains millions of color variations. Vector output stays manageable when the engine groups those variations into a limited set of shapes and colors. That is why a traced photo looks like a poster, stencil, or illustration rather than the original photograph.",
-      "Webstorizer gives you two routes. Photo keeps smaller shapes and more colors for detailed posterization. Gradient fits smooth color ramps over flat shapes so skies, skin, and soft lighting keep their transitions. Both run on your device, so a private photo never leaves the browser.",
+      "webstorizer gives you two routes. Photo keeps smaller shapes and more colors for detailed posterization. Gradient fits smooth color ramps over flat shapes so skies, skin, and soft lighting keep their transitions. Both run on your device, so a private photo never leaves the browser.",
     ],
     preset: {
       label: "Photo or Gradient",
@@ -195,14 +195,14 @@ export const GUIDES: Guide[] = [
   },
   {
     slug: "line-art-to-svg",
-    title: "Line Art to SVG Converter for Sketches and Ink | Webstorizer",
+    title: "Line Art to SVG Converter for Sketches and Ink | webstorizer",
     description:
       "Trace sketches, ink drawings, and coloring pages into editable SVG shapes in your browser. Private, free, no upload required.",
     heading: "Convert line art and sketches to SVG",
     lede: "Ink drawings, pencil sketches, and coloring pages have clear dark strokes and open paper. The Line preset traces those strokes into editable paths, and the Centerline algorithm can turn pen work into single-stroke outlines.",
     intro: [
       "Line art is already close to vector. Pixels around a drawn stroke become a filled shape that follows the ink, so the SVG scales cleanly for print, cutting machines, and web graphics.",
-      "Webstorizer's Line preset uses the drawing model with smart de-antialiasing and 20% color tolerance. If your drawing has a paper background, turn on Remove background. For pen plots and single-stroke drawings, try the Centerline algorithm in Settings to follow the middle of each line.",
+      "webstorizer's Line preset uses the drawing model with smart de-antialiasing and 20% color tolerance. If your drawing has a paper background, turn on Remove background. For pen plots and single-stroke drawings, try the Centerline algorithm in Settings to follow the middle of each line.",
     ],
     preset: {
       label: "Line",

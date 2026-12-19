@@ -11,7 +11,7 @@ const ogImage = `${base}/og-image.png`;
 
 const faqs = [
   {
-    question: "Is Webstorizer free to use?",
+    question: "Is webstorizer free to use?",
     answer:
       "Yes. The studio is free, has no account or watermark, and accepts files up to 25 MB. Tracing runs in your browser.",
   },
@@ -23,7 +23,7 @@ const faqs = [
   {
     question: "Which image formats can I convert to SVG?",
     answer:
-      "Webstorizer accepts PNG, JPEG, WebP, GIF, and BMP files up to 25 MB. Images are scaled so the long edge is at most 2400 px before tracing. SVG input is rejected because it is already vector.",
+      "webstorizer accepts PNG, JPEG, WebP, GIF, and BMP files up to 25 MB. Images are scaled so the long edge is at most 2400 px before tracing. SVG input is rejected because it is already vector.",
   },
   {
     question: "Can I convert a photo to SVG?",
@@ -33,10 +33,10 @@ const faqs = [
   {
     question: "Does tracing embed the image inside the SVG?",
     answer:
-      "No. Webstorizer redraws the image as vector paths and fills. The output is editable geometry you can restyle, copy into SVG, React, Vue, or Svelte code, or open in a vector editor.",
+      "No. webstorizer redraws the image as vector paths and fills. The output is editable geometry you can restyle, copy into SVG, React, Vue, or Svelte code, or open in a vector editor.",
   },
   {
-    question: "Can I use Webstorizer from an AI agent or script?",
+    question: "Can I use webstorizer from an AI agent or script?",
     answer:
       "Yes. The page registers five WebMCP tools and exposes the same functions on window.webstorizer. An agent can call vectorize_image with an image URL or data URL, then read the SVG with get_svg.",
   },
@@ -45,8 +45,7 @@ const faqs = [
 const jsonLd = [
   {
     "@type": "WebApplication",
-    name: "Webstorizer Studio",
-    alternateName: "Webstorizer",
+    name: "webstorizer",
     url: canonicalUrl,
     description:
       "Free browser-based raster to SVG converter. Trace PNG, JPEG, WebP, GIF, and BMP images into editable SVG with a Rust WebAssembly engine. Files stay on your device.",
@@ -120,11 +119,11 @@ const presets = [
 ---
 
 <Base
-  title="Image to SVG Converter in Your Browser | Webstorizer"
+  title="Image to SVG Converter in Your Browser | webstorizer"
   description="Trace PNG, JPEG, WebP, GIF, or BMP images into clean editable SVG in your browser. Free, private, no upload. A Rust and WebAssembly engine runs on your device."
   canonical={canonicalUrl}
   image={ogImage}
-  imageAlt="Webstorizer turns raster images into editable SVG in the browser."
+  imageAlt="webstorizer turns raster images into editable SVG in the browser."
   jsonLd={jsonLd}
 >
   <noscript>
@@ -145,7 +144,7 @@ const presets = [
         Convert raster images to SVG in your browser
       </h1>
       <p class="mt-4 text-lg leading-relaxed text-muted-foreground">
-        Webstorizer turns PNG, JPEG, WebP, GIF, and BMP images into editable SVG paths. A Rust
+        webstorizer turns PNG, JPEG, WebP, GIF, and BMP images into editable SVG paths. A Rust
         image tracing engine compiled to WebAssembly runs in a Web Worker on your device. Files
         are never uploaded, and no account is needed.
       </p>
@@ -279,7 +278,7 @@ const presets = [
 
       <section aria-labelledby="agents-heading">
         <h2 id="agents-heading" class="text-2xl font-semibold tracking-tight">
-          Use Webstorizer from an AI agent
+          Use webstorizer from an AI agent
         </h2>
         <p class="mt-4 max-w-3xl text-base leading-relaxed text-muted-foreground">
           The studio registers five WebMCP tools and exposes the same functions on{" "}

@@ -1,6 +1,6 @@
-# Webstorizer
+# webstorizer
 
-> Webstorizer is a free, private raster-to-SVG converter that runs in the browser. It traces PNG, JPEG, WebP, GIF, and BMP images into editable SVG paths with a Rust image tracing engine compiled to WebAssembly. Files stay on the device.
+> webstorizer is a free, private raster-to-SVG converter that runs in the browser. It traces PNG, JPEG, WebP, GIF, and BMP images into editable SVG paths with a Rust image tracing engine compiled to WebAssembly. Files stay on the device.
 
 ## What it does
 
@@ -40,7 +40,7 @@ Tool failures return `{ ok: false, error }` instead of throwing. Remote images f
 
 ## Pages
 
-- [Webstorizer Studio](https://atyb.dev/svg-trace/): browser-based image to SVG converter and full studio.
+- [webstorizer](https://atyb.dev/svg-trace/): browser-based image to SVG converter and full studio.
 - [Logo to SVG guide](https://atyb.dev/svg-trace/guides/logo-to-svg/): Clipart preset, color cap, background removal, and cleanup for logos.
 - [Photo to SVG guide](https://atyb.dev/svg-trace/guides/photo-to-svg/): Photo and Gradient presets, color limits, and size control for photographs.
 - [Line art to SVG guide](https://atyb.dev/svg-trace/guides/line-art-to-svg/): Line preset, Centerline algorithm, and cleanup for sketches and ink.
