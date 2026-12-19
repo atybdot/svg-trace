@@ -88,7 +88,7 @@ export function CodeDialog({ open, onClose, svg }: CodeDialogProps) {
               first={<CopyIcon className="size-3.5" />}
               second={<CheckIcon className="size-3.5" />}
             />
-            {copied ? "Copied" : "Copy"}
+            {copied ? "Copied" : "Copy code"}
           </Button>
         </>
       }

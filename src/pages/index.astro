@@ -1,5 +1,6 @@
 ---
 import SiteFooter from "../components/site/site-footer.astro";
+import { SiteIcon, type SiteIconName } from "../components/site/site-icon";
 import { Workbench } from "../components/workbench/workbench";
 import Base from "../layouts/base.astro";
 import { GUIDES, guidePath } from "../lib/guides";
@@ -11,34 +12,28 @@ const ogImage = `${base}/og-image.png`;
 
 const faqs = [
   {
-    question: "Is svg-trace free to use?",
-    answer:
-      "Yes. The studio is free, has no account or watermark, and accepts files up to 25 MB. Tracing runs in your browser.",
+    question: "Is svg-trace free?",
+    answer: "Yes. Free, no account, no watermark.",
   },
   {
-    question: "Are my images uploaded to a server?",
-    answer:
-      "No. The PNG, JPEG, WebP, GIF, or BMP file is decoded, downscaled, and traced inside your browser with WebAssembly and a Web Worker. The file stays on your device. When you call the vectorize_image agent tool with a remote URL, your browser fetches that URL directly, so the image host must allow CORS.",
+    question: "Are images uploaded?",
+    answer: "No. Everything runs locally in WebAssembly.",
   },
   {
-    question: "Which image formats can I convert to SVG?",
-    answer:
-      "svg-trace accepts PNG, JPEG, WebP, GIF, and BMP files up to 25 MB. Images are scaled so the long edge is at most 2400 px before tracing. SVG input is rejected because it is already vector.",
+    question: "Which formats are supported?",
+    answer: "PNG, JPEG, WebP, GIF, and BMP up to 25 MB, capped at 2400 px. SVG is rejected.",
   },
   {
     question: "Can I convert a photo to SVG?",
-    answer:
-      "Yes. Use the Photo preset for poster-like color blocks or the Gradient preset to keep smooth shading. Photos produce more paths than logos, so set a color cap and an optional Max size in KB if the SVG needs to stay small.",
+    answer: "Yes. Photo posterizes; Gradient keeps smooth shading.",
   },
   {
-    question: "Does tracing embed the image inside the SVG?",
-    answer:
-      "No. svg-trace redraws the image as vector paths and fills. The output is editable geometry you can restyle, copy into SVG, React, Vue, or Svelte code, or open in a vector editor.",
+    question: "Does it embed the image?",
+    answer: "No. Output is editable SVG paths and fills.",
   },
   {
-    question: "Can I use svg-trace from an AI agent or script?",
-    answer:
-      "Yes. The page registers five WebMCP tools and exposes the same functions on window.svgTrace. An agent can call vectorize_image with an image URL or data URL, then read the SVG with get_svg.",
+    question: "Can an AI agent use svg-trace?",
+    answer: "Yes. Use vectorize_image and get_svg via window.svgTrace.",
   },
 ];
 
@@ -48,18 +43,19 @@ const jsonLd = [
     name: "svg-trace",
     url: canonicalUrl,
     description:
-      "Free browser-based raster to SVG converter. Trace PNG, JPEG, WebP, GIF, and BMP images into editable SVG with a Rust WebAssembly engine. Files stay on your device.",
+      "Free browser-based raster to SVG converter and a fork of Rustorizer. Trace PNG, JPEG, WebP, GIF, and BMP images into editable SVG with a Rust WebAssembly engine. Files stay on your device.",
     applicationCategory: "DesignApplication",
     operatingSystem: "Modern web browser",
     browserRequirements:
       "Requires JavaScript, WebAssembly, Web Workers, and SharedArrayBuffer for the thread pool.",
     isAccessibleForFree: true,
     inLanguage: "en",
-    dateModified: "2026-12-19",
+    dateModified: "2026-12-20",
     image: new URL(ogImage, site).href,
+    isBasedOn: "https://github.com/dqev/rustorizer",
     featureList: [
       "Convert PNG, JPEG, WebP, GIF, and BMP to editable SVG in the browser",
-      "Rust image tracing engine compiled to WebAssembly with a Rayon thread pool",
+      "Rust image tracing engine from Rustorizer compiled to WebAssembly with a Rayon thread pool",
       "On-device processing with no image uploads",
       "Presets for logos, photos, gradient shading, line art, and automatic detection",
       "Export SVG, React, Vue, and Svelte code",
@@ -89,33 +85,33 @@ const jsonLd = [
   },
 ];
 
-const presets = [
-  {
-    name: "Auto",
-    hint: "Reads the image and lets the engine choose the method.",
-    use: "Good first pass when you are not sure what kind of image you have.",
-  },
-  {
-    name: "Clipart",
-    hint: "Flat shapes, clean edges, and a small palette.",
-    use: "Logos, icons, stickers, and flat illustrations.",
-  },
-  {
-    name: "Gradient",
-    hint: "Smooth shading kept as gradients over flat shapes.",
-    use: "Portraits, skies, and scenes where light and shadow should stay smooth.",
-  },
-  {
-    name: "Photo",
-    hint: "Continuous tone, smaller shapes, and more colors.",
-    use: "Posterized photos, product shots, and detailed scenes.",
-  },
-  {
-    name: "Line",
-    hint: "Sketches and ink traced as shapes along the strokes.",
-    use: "Ink drawings, pencil sketches, and coloring pages.",
-  },
+const forkChanges: { label: string; icon: SiteIconName }[] = [
+  { label: "Astro + React studio", icon: "browsercode" },
+  { label: "React, Vue, Svelte export", icon: "code" },
+  { label: "25 MB file limit", icon: "image" },
+  { label: "window.svgTrace agent tools", icon: "sparkles" },
+  { label: "No CLI or HTTP API", icon: "closecircle" },
 ];
+
+const presets: { name: string; icon: SiteIconName }[] = [
+  { name: "Auto", icon: "magicwand" },
+  { name: "Clipart", icon: "palette" },
+  { name: "Gradient", icon: "paintbrush" },
+  { name: "Photo", icon: "pictureframe" },
+  { name: "Line", icon: "feather" },
+];
+
+const guides: { slug: string; label: string; icon: SiteIconName }[] = [
+  { slug: "logo-to-svg", label: "Logo to SVG", icon: "palette" },
+  { slug: "photo-to-svg", label: "Photo to SVG", icon: "pictureframe" },
+  { slug: "line-art-to-svg", label: "Line art to SVG", icon: "feather" },
+];
+
+const guideBySlug = new Map(GUIDES.map((guide) => [guide.slug, guide]));
+const guideCards = guides.flatMap((item) => {
+  const guide = guideBySlug.get(item.slug);
+  return guide ? [{ ...item, heading: guide.heading }] : [];
+});
 ---
 
 <Base
@@ -144,176 +140,154 @@ const presets = [
         Convert raster images to SVG in your browser
       </h1>
       <p class="mt-4 text-lg leading-relaxed text-muted-foreground">
-        svg-trace turns PNG, JPEG, WebP, GIF, and BMP images into editable SVG paths. A Rust
-        image tracing engine compiled to WebAssembly runs in a Web Worker on your device. Files
-        are never uploaded, and no account is needed.
+        Convert PNG, JPEG, WebP, GIF, and BMP to editable SVG. Free, private, no upload.
       </p>
-      <div class="mt-6 flex flex-wrap items-center gap-3">
-        <a
-          href={`${base}/#studio`}
-          class="inline-flex h-10 items-center rounded-ctl bg-primary px-4 text-sm font-medium text-primary-foreground transition-colors duration-150 ease-out-strong hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-        >
-          Open the studio
-        </a>
-        <a
-          href={`${base}/llms.txt`}
-          class="inline-flex h-10 items-center rounded-ctl border border-border px-4 text-sm font-medium text-foreground transition-colors duration-150 ease-out-strong hover:bg-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-        >
-          Summary for AI agents
-        </a>
-      </div>
+      <a
+        href={`${base}/llms.txt`}
+        class="mt-6 inline-flex h-10 items-center gap-2 rounded-ctl border border-border px-4 text-sm font-medium text-foreground transition-colors duration-150 ease-out-strong hover:bg-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+      >
+        <SiteIcon name="sparkles" className="size-4 text-primary" />
+        Summary for AI agents
+      </a>
     </header>
 
-    <div class="mt-12 grid gap-10">
-      <div class="grid gap-10 md:grid-cols-2">
-        <section aria-labelledby="how-to-heading">
-          <h2 id="how-to-heading" class="text-2xl font-semibold tracking-tight">
-            How to convert an image to SVG
-          </h2>
-          <ol
-            class="mt-4 list-decimal space-y-3 pl-5 text-base leading-relaxed text-muted-foreground"
-          >
-            <li>
-              Drop a PNG, JPEG, WebP, GIF, or BMP file into the studio, paste it from the
-              clipboard, or choose a file. The image stays in your browser.
-            </li>
-            <li>
-              Pick a preset. Auto lets the engine choose the method, while Clipart, Gradient,
-              Photo, and Line target specific kinds of artwork.
-            </li>
-            <li>
-              Adjust overlap, roundness, color tolerance, color cap, or background removal in
-              Settings. The preview retraces automatically after a change.
-            </li>
-            <li>
-              Copy the SVG, download it, or open Code to get the markup formatted for SVG,
-              React, Vue, or Svelte.
-            </li>
-          </ol>
-        </section>
-
-        <section aria-labelledby="device-heading">
-          <h2 id="device-heading" class="text-2xl font-semibold tracking-tight">
-            What happens on your device
-          </h2>
-          <p class="mt-4 text-base leading-relaxed text-muted-foreground">
-            The browser decodes the image, applies EXIF orientation, and scales the long edge to
-            at most 2400 px. A WebAssembly module then fits vector shapes to the pixels using a
-            Rayon thread pool of up to 8 threads. Nothing is sent to a server.
-          </p>
-          <ul
-            class="mt-4 list-disc space-y-2 pl-5 text-base leading-relaxed text-muted-foreground"
-          >
-            <li>25 MB maximum file size. SVG input is not accepted.</li>
-            <li>
-              The preview renders through an object URL, so untrusted SVG markup is never injected
-              into the page.
-            </li>
-            <li>
-              Threads use SharedArrayBuffer, which needs the COOP and COEP headers the site sends.
-            </li>
-            <li>
-              Palette suggestions and custom palettes let you restrict the output to your own
-              colors.
-            </li>
-          </ul>
-        </section>
-      </div>
-
-      <section aria-labelledby="presets-heading">
-        <h2 id="presets-heading" class="text-2xl font-semibold tracking-tight">
-          Choose the right preset
+    <div class="mt-12 grid gap-12">
+      <section aria-labelledby="how-to-heading">
+        <h2
+          id="how-to-heading"
+          class="flex items-center gap-2 text-2xl font-semibold tracking-tight"
+        >
+          <SiteIcon name="magicwand" className="size-6 text-primary" />
+          How to convert an image to SVG
         </h2>
-        <div class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {presets.map((preset) => (
-            <div class="rounded-box border border-border bg-card p-4">
-              <h3 class="text-base font-semibold text-foreground">{preset.name}</h3>
-              <p class="mt-1 text-sm leading-relaxed text-muted-foreground">{preset.hint}</p>
-              <p class="mt-3 text-sm leading-relaxed text-foreground">{preset.use}</p>
-            </div>
-          ))}
-        </div>
+        <ol
+          class="mt-4 list-decimal space-y-2 pl-5 text-base leading-relaxed text-muted-foreground"
+        >
+          <li>Drop or paste an image.</li>
+          <li>Pick a preset; settings retrace automatically.</li>
+          <li>Copy SVG or export React, Vue, or Svelte.</li>
+        </ol>
       </section>
 
-      <section aria-labelledby="export-heading">
-        <h2 id="export-heading" class="text-2xl font-semibold tracking-tight">
-          Export SVG for the web, React, Vue, or Svelte
+      <section aria-labelledby="presets-heading">
+        <h2
+          id="presets-heading"
+          class="flex items-center gap-2 text-2xl font-semibold tracking-tight"
+        >
+          <SiteIcon name="palette" className="size-6 text-primary" />
+          Presets
         </h2>
-        <div class="mt-4 grid gap-4 text-base leading-relaxed text-muted-foreground md:grid-cols-2">
-          <p>
-            The output is standard SVG with paths and fills, so it opens in any vector editor and
-            scales without blur. The Code panel converts the current result into JSX for React,
-            a single-file component for Vue, or a component for Svelte.
+        <ul class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+          {presets.map((preset) => (
+            <li class="flex items-center gap-3 rounded-box border border-border bg-card px-4 py-3">
+              <span class="grid size-8 shrink-0 place-items-center rounded-ctl bg-secondary text-primary">
+                <SiteIcon name={preset.icon} className="size-4" />
+              </span>
+              <span class="text-sm font-semibold text-foreground">{preset.name}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section aria-labelledby="fork-heading">
+        <div class="surface p-5 sm:p-6">
+          <h2
+            id="fork-heading"
+            class="flex items-center gap-2 text-2xl font-semibold tracking-tight"
+          >
+            <SiteIcon name="github" className="size-6 text-primary" />
+            Fork of Rustorizer
+          </h2>
+          <p class="mt-3 max-w-3xl text-sm leading-relaxed text-muted-foreground">
+            svg-trace is a fork of{" "}
+            <a
+              href="https://github.com/dqev/rustorizer"
+              class="rounded-ctl font-medium text-foreground underline underline-offset-4 transition-colors duration-150 ease-out-strong hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            >
+              Rustorizer
+            </a>{" "}
+            . The MIT <code class="font-mono text-foreground">vector-core</code> engine (
+            <code class="font-mono text-foreground">9bbb21b</code>) adds a wasm clock stub.
           </p>
-          <p>
-            Use a color cap and the Max size setting to keep SVG weight under control. Large
-            photos can produce thousands of paths, while logos and line art usually stay compact.
-          </p>
+          <ul class="mt-4 grid gap-2 text-sm text-foreground sm:grid-cols-2 lg:grid-cols-3">
+            {forkChanges.map((change) => (
+              <li class="flex items-center gap-2">
+                <SiteIcon name={change.icon} className="size-4 text-primary" />
+                {change.label}
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
       <section id="guides" aria-labelledby="guides-heading" class="scroll-mt-6">
-        <h2 id="guides-heading" class="text-2xl font-semibold tracking-tight">
-          Guides for common image types
+        <h2
+          id="guides-heading"
+          class="flex items-center gap-2 text-2xl font-semibold tracking-tight"
+        >
+          <SiteIcon name="bookopen" className="size-6 text-primary" />
+          Guides
         </h2>
-        <p class="mt-2 max-w-2xl text-base leading-relaxed text-muted-foreground">
-          Each guide covers the preset, settings, and cleanup steps for a specific kind of source
-          image.
-        </p>
-        <div class="mt-4 grid gap-4 md:grid-cols-3">
-          {GUIDES.map((guide) => (
+        <div class="mt-4 grid gap-3 md:grid-cols-3">
+          {guideCards.map((guide) => (
             <a
               href={`${base}${guidePath(guide.slug)}`}
-              class="surface block p-5 transition-colors duration-150 ease-out-strong hover:border-foreground/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              aria-label={guide.heading}
+              class="surface flex items-center gap-3 p-4 transition-colors duration-150 ease-out-strong hover:border-foreground/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             >
-              <span class="block text-base font-semibold text-foreground">{guide.heading}</span>
-              <span class="mt-2 block text-sm leading-relaxed text-muted-foreground">
-                {guide.preset.hint}
+              <span class="grid size-9 shrink-0 place-items-center rounded-ctl bg-secondary text-primary">
+                <SiteIcon name={guide.icon} className="size-5" />
               </span>
-              <span class="mt-3 block text-sm font-medium text-primary">Read the guide</span>
+              <span class="flex-1 text-base font-semibold text-foreground">{guide.label}</span>
+              <SiteIcon name="arrowupright" className="size-4 text-muted-foreground" />
             </a>
           ))}
         </div>
       </section>
 
       <section aria-labelledby="agents-heading">
-        <h2 id="agents-heading" class="text-2xl font-semibold tracking-tight">
-          Use svg-trace from an AI agent
+        <h2
+          id="agents-heading"
+          class="flex items-center gap-2 text-2xl font-semibold tracking-tight"
+        >
+          <SiteIcon name="browsercode" className="size-6 text-primary" />
+          Agent access
         </h2>
-        <p class="mt-4 max-w-3xl text-base leading-relaxed text-muted-foreground">
-          The studio registers five WebMCP tools and exposes the same functions on{" "}
-          <code class="font-mono text-sm text-foreground">window.svgTrace</code>. An agent can
-          trace an image from a CORS-enabled URL or a data URL, then read the result as SVG. Tool
-          failures return <code class="font-mono text-sm text-foreground">{"{ ok: false, error }"}</code>{" "}
-          instead of throwing.
+        <p class="mt-3 max-w-3xl text-base leading-relaxed text-muted-foreground">
+          WebMCP tools on{" "}
+          <code class="font-mono text-sm text-foreground">window.svgTrace</code>:
         </p>
         <pre class="code-block mt-4 rounded-box border border-border" is:raw><code>await window.svgTrace.vectorize({ image_url: "https://example.com/logo.png", preset: "logo" });
 await window.svgTrace.getSvg();</code></pre>
         <p class="mt-3 text-sm leading-relaxed text-muted-foreground">
-          The five tools are <code class="font-mono text-foreground">vectorize_image</code>,{" "}
+          <code class="font-mono text-foreground">vectorize_image</code>,{" "}
           <code class="font-mono text-foreground">revectorize</code>,{" "}
           <code class="font-mono text-foreground">get_state</code>,{" "}
-          <code class="font-mono text-foreground">get_svg</code>, and{" "}
-          <code class="font-mono text-foreground">clear_image</code>. Read the{" "}
+          <code class="font-mono text-foreground">get_svg</code>,{" "}
+          <code class="font-mono text-foreground">clear_image</code>. See{" "}
           <a
             href={`${base}/llms.txt`}
-            class="rounded-ctl font-medium text-foreground underline underline-offset-4 hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            class="rounded-ctl font-medium text-foreground underline underline-offset-4 transition-colors duration-150 ease-out-strong hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
           >
             llms.txt
-          </a>{" "}
-          file for the full summary.
+          </a>
+          .
         </p>
       </section>
 
       <section aria-labelledby="faq-heading">
-        <h2 id="faq-heading" class="text-2xl font-semibold tracking-tight">
-          Frequently asked questions
+        <h2
+          id="faq-heading"
+          class="flex items-center gap-2 text-2xl font-semibold tracking-tight"
+        >
+          <SiteIcon name="messagequestion" className="size-6 text-primary" />
+          FAQ
         </h2>
-        <div class="mt-4 grid gap-4 md:grid-cols-2">
+        <div class="mt-4 grid gap-3 md:grid-cols-2">
           {faqs.map((item) => (
-            <div class="rounded-box border border-border bg-card p-5">
+            <div class="rounded-box border border-border bg-card p-4">
               <h3 class="text-base font-semibold text-foreground">{item.question}</h3>
-              <p class="mt-2 text-sm leading-relaxed text-muted-foreground">{item.answer}</p>
+              <p class="mt-1 text-sm leading-relaxed text-muted-foreground">{item.answer}</p>
             </div>
           ))}
         </div>

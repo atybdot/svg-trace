@@ -156,16 +156,6 @@ export function StudioHeader({
             <Button
               variant="ghost"
               size="icon"
-              onClick={onCopy}
-              aria-label={copied ? "SVG copied" : "Copy SVG"}
-              title="Copy SVG"
-              disabled={!hasResult}
-            >
-              <IconSwap swapped={copied} first={<CopyIcon />} second={<CheckIcon />} />
-            </Button>
-            <Button
-              variant="ghost"
-              size="icon"
               onClick={onStartOver}
               aria-label="Start over"
               title="Start over"
@@ -173,15 +163,28 @@ export function StudioHeader({
             >
               <RotateCcwIcon />
             </Button>
+            <span aria-hidden="true" className="mx-0.5 h-6 w-px bg-border" />
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={onCopy}
+              aria-label={copied ? "SVG code copied" : "Copy SVG code"}
+              title={copied ? "SVG code copied" : "Copy SVG code"}
+              disabled={!hasResult}
+            >
+              <IconSwap swapped={copied} first={<CopyIcon />} second={<CheckIcon />} />
+              <span>Copy</span>
+            </Button>
             <Button
               variant="outline"
               size="sm"
               onClick={onDownload}
               disabled={!hasResult}
               aria-label="Download SVG"
+              title="Download SVG"
             >
               <DownloadIcon />
-              <span className="hidden lg:inline">Download</span>
+              <span>Download</span>
             </Button>
           </div>
           <div className="flex items-center gap-1.5 md:hidden">
@@ -198,6 +201,16 @@ export function StudioHeader({
             <Button
               variant="ghost"
               size="icon"
+              onClick={onCopy}
+              aria-label={copied ? "SVG code copied" : "Copy SVG code"}
+              title={copied ? "SVG code copied" : "Copy SVG code"}
+              disabled={!hasResult}
+            >
+              <IconSwap swapped={copied} first={<CopyIcon />} second={<CheckIcon />} />
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon"
               onClick={onDownload}
               disabled={!hasResult}
               aria-label="Download SVG"
@@ -206,6 +219,7 @@ export function StudioHeader({
               <DownloadIcon />
             </Button>
           </div>
+          <span aria-hidden="true" className="mx-0.5 h-6 w-px bg-border" />
           <ThemeToggle />
         </div>
       </div>

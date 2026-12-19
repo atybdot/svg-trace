@@ -1,6 +1,7 @@
 ---
 import "../styles/global.css";
 import manropeLatin from "@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2?url";
+import robotoMonoLatin from "@fontsource-variable/roboto-mono/files/roboto-mono-latin-wght-normal.woff2?url";
 
 interface Props {
   title: string;
@@ -71,6 +72,7 @@ const structuredData = jsonLd.map((item) =>
     <meta name="twitter:image" content={imageUrl} />
     <meta name="twitter:image:alt" content={imageAlt} />
     <link rel="preload" href={manropeLatin} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={robotoMonoLatin} as="font" type="font/woff2" crossorigin />
     <link rel="icon" type="image/svg+xml" href={`${base}/favicon.svg?v=2`} />
     {structuredData.map((data) => (
       <script type="application/ld+json" set:html={data} />

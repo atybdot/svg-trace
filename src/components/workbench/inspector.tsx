@@ -1,8 +1,9 @@
-import type { CSSProperties } from "react";
+import { cn } from "cn";
+import { useState, type CSSProperties } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
-import { CheckIcon, LoaderSpinnerIcon } from "@/components/ui/icons";
+import { CheckIcon, ChevronRightIcon, LoaderSpinnerIcon } from "@/components/ui/icons";
 import type { Status } from "@/hooks/use-vectorizer";
 import type { VectorizeResult } from "@/lib/engine/types";
 import { formatBytes, formatDuration } from "@/lib/format";
@@ -52,6 +53,7 @@ export function Inspector({
   onClearPalette,
   onOpenCode,
 }: InspectorProps) {
+  const [statsOpen, setStatsOpen] = useState(false);
   const running = status === "running";
   const bytes = svgBytesFor(result);
   const segments = segmentsFor(result);
@@ -70,19 +72,23 @@ export function Inspector({
   return (
     <section className="surface deck" aria-label="Output">
       <div className="deck-head">
-        <dl className="deck-stats">
-          {stats.map((stat) => (
-            <div key={stat.label} className="tile">
-              <dt className="text-2xs text-muted-foreground">{stat.label}</dt>
-              <dd
-                className="mt-1 font-mono text-sm leading-none text-foreground tabular-nums"
-                title={stat.value}
-              >
-                {stat.value}
-              </dd>
-            </div>
-          ))}
-        </dl>
+        <Button
+          variant="ghost"
+          size="xs"
+          aria-expanded={statsOpen}
+          aria-controls="nerd-stats"
+          onClick={() => setStatsOpen((open) => !open)}
+        >
+          <span
+            className={cn(
+              "flex transition-transform duration-150 ease-out-strong",
+              statsOpen && "rotate-90",
+            )}
+          >
+            <ChevronRightIcon className="size-3.5" />
+          </span>
+          Stats for nerds
+        </Button>
 
         <div className="deck-actions">
           {customPalette ? (
@@ -105,6 +111,20 @@ export function Inspector({
           </Button>
         </div>
       </div>
+
+      <dl id="nerd-stats" className={cn("deck-stats", !statsOpen && "hidden")}>
+        {stats.map((stat) => (
+          <div key={stat.label} className="tile">
+            <dt className="text-2xs text-muted-foreground">{stat.label}</dt>
+            <dd
+              className="mt-1 font-mono text-sm leading-none text-foreground tabular-nums"
+              title={stat.value}
+            >
+              {stat.value}
+            </dd>
+          </div>
+        ))}
+      </dl>
 
       {suggested && suggested.length > 0 ? (
         <div className="suggested-list flex flex-wrap gap-1.5">

@@ -20,6 +20,7 @@
     "@astrojs/react": "^7.1.9",
     "@base-ui/react": "^1.9.0",
     "@fontsource-variable/manrope": "^5.3.2",
+    "@fontsource-variable/roboto-mono": "^5.3.1",
     "@tailwindcss/vite": "^4.3.5",
     "astro": "^7.4.14",
     "class-variance-authority": "^0.7.1",
