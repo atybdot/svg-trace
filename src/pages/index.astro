@@ -11,7 +11,7 @@ const ogImage = `${base}/og-image.png`;
 
 const faqs = [
   {
-    question: "Is webstorizer free to use?",
+    question: "Is svg-trace free to use?",
     answer:
       "Yes. The studio is free, has no account or watermark, and accepts files up to 25 MB. Tracing runs in your browser.",
   },
@@ -23,7 +23,7 @@ const faqs = [
   {
     question: "Which image formats can I convert to SVG?",
     answer:
-      "webstorizer accepts PNG, JPEG, WebP, GIF, and BMP files up to 25 MB. Images are scaled so the long edge is at most 2400 px before tracing. SVG input is rejected because it is already vector.",
+      "svg-trace accepts PNG, JPEG, WebP, GIF, and BMP files up to 25 MB. Images are scaled so the long edge is at most 2400 px before tracing. SVG input is rejected because it is already vector.",
   },
   {
     question: "Can I convert a photo to SVG?",
@@ -33,19 +33,19 @@ const faqs = [
   {
     question: "Does tracing embed the image inside the SVG?",
     answer:
-      "No. webstorizer redraws the image as vector paths and fills. The output is editable geometry you can restyle, copy into SVG, React, Vue, or Svelte code, or open in a vector editor.",
+      "No. svg-trace redraws the image as vector paths and fills. The output is editable geometry you can restyle, copy into SVG, React, Vue, or Svelte code, or open in a vector editor.",
   },
   {
-    question: "Can I use webstorizer from an AI agent or script?",
+    question: "Can I use svg-trace from an AI agent or script?",
     answer:
-      "Yes. The page registers five WebMCP tools and exposes the same functions on window.webstorizer. An agent can call vectorize_image with an image URL or data URL, then read the SVG with get_svg.",
+      "Yes. The page registers five WebMCP tools and exposes the same functions on window.svgTrace. An agent can call vectorize_image with an image URL or data URL, then read the SVG with get_svg.",
   },
 ];
 
 const jsonLd = [
   {
     "@type": "WebApplication",
-    name: "webstorizer",
+    name: "svg-trace",
     url: canonicalUrl,
     description:
       "Free browser-based raster to SVG converter. Trace PNG, JPEG, WebP, GIF, and BMP images into editable SVG with a Rust WebAssembly engine. Files stay on your device.",
@@ -63,7 +63,7 @@ const jsonLd = [
       "On-device processing with no image uploads",
       "Presets for logos, photos, gradient shading, line art, and automatic detection",
       "Export SVG, React, Vue, and Svelte code",
-      "WebMCP agent tools and a window.webstorizer API",
+      "WebMCP agent tools and a window.svgTrace API",
     ],
     offers: {
       "@type": "Offer",
@@ -119,11 +119,11 @@ const presets = [
 ---
 
 <Base
-  title="Image to SVG Converter in Your Browser | webstorizer"
+  title="Image to SVG Converter in Your Browser | svg-trace"
   description="Trace PNG, JPEG, WebP, GIF, or BMP images into clean editable SVG in your browser. Free, private, no upload. A Rust and WebAssembly engine runs on your device."
   canonical={canonicalUrl}
   image={ogImage}
-  imageAlt="webstorizer turns raster images into editable SVG in the browser."
+  imageAlt="svg-trace turns raster images into editable SVG in the browser."
   jsonLd={jsonLd}
 >
   <noscript>
@@ -144,7 +144,7 @@ const presets = [
         Convert raster images to SVG in your browser
       </h1>
       <p class="mt-4 text-lg leading-relaxed text-muted-foreground">
-        webstorizer turns PNG, JPEG, WebP, GIF, and BMP images into editable SVG paths. A Rust
+        svg-trace turns PNG, JPEG, WebP, GIF, and BMP images into editable SVG paths. A Rust
         image tracing engine compiled to WebAssembly runs in a Web Worker on your device. Files
         are never uploaded, and no account is needed.
       </p>
@@ -278,17 +278,17 @@ const presets = [
 
       <section aria-labelledby="agents-heading">
         <h2 id="agents-heading" class="text-2xl font-semibold tracking-tight">
-          Use webstorizer from an AI agent
+          Use svg-trace from an AI agent
         </h2>
         <p class="mt-4 max-w-3xl text-base leading-relaxed text-muted-foreground">
           The studio registers five WebMCP tools and exposes the same functions on{" "}
-          <code class="font-mono text-sm text-foreground">window.webstorizer</code>. An agent can
+          <code class="font-mono text-sm text-foreground">window.svgTrace</code>. An agent can
           trace an image from a CORS-enabled URL or a data URL, then read the result as SVG. Tool
           failures return <code class="font-mono text-sm text-foreground">{"{ ok: false, error }"}</code>{" "}
           instead of throwing.
         </p>
-        <pre class="code-block mt-4 rounded-box border border-border" is:raw><code>await window.webstorizer.vectorize({ image_url: "https://example.com/logo.png", preset: "logo" });
-await window.webstorizer.getSvg();</code></pre>
+        <pre class="code-block mt-4 rounded-box border border-border" is:raw><code>await window.svgTrace.vectorize({ image_url: "https://example.com/logo.png", preset: "logo" });
+await window.svgTrace.getSvg();</code></pre>
         <p class="mt-3 text-sm leading-relaxed text-muted-foreground">
           The five tools are <code class="font-mono text-foreground">vectorize_image</code>,{" "}
           <code class="font-mono text-foreground">revectorize</code>,{" "}

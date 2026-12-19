@@ -138,9 +138,7 @@ export function StudioHeader({
             <circle cx="9" cy="21.5" r="2.6" fill="currentColor" />
             <circle cx="23" cy="11" r="2.6" fill="currentColor" />
           </svg>
-          <span className="truncate text-xl leading-none font-bold tracking-tight">
-            webstorizer
-          </span>
+          <span className="truncate text-xl leading-none font-bold tracking-tight">svg-trace</span>
         </a>
 
         <div className="flex shrink-0 items-center gap-1.5">

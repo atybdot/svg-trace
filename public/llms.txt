@@ -1,6 +1,6 @@
-# webstorizer
+# svg-trace
 
-> webstorizer is a free, private raster-to-SVG converter that runs in the browser. It traces PNG, JPEG, WebP, GIF, and BMP images into editable SVG paths with a Rust image tracing engine compiled to WebAssembly. Files stay on the device.
+> svg-trace is a free, private raster-to-SVG converter that runs in the browser. It traces PNG, JPEG, WebP, GIF, and BMP images into editable SVG paths with a Rust image tracing engine compiled to WebAssembly. Files stay on the device.
 
 ## What it does
 
@@ -21,7 +21,7 @@
 
 ## Agent access
 
-The studio registers five WebMCP tools and exposes the same functions on `window.webstorizer`:
+The studio registers five WebMCP tools and exposes the same functions on `window.svgTrace`:
 
 - `vectorize_image`: trace an image from a CORS-enabled http(s) URL, data URL, or blob URL. Optional settings: `preset` (`auto`, `logo`, `photo`, `line`), `colors` (2-32), `detail` (0-4), `smoothing` (0-5), `remove_background` (boolean).
 - `revectorize`: run the current image again with new settings.
@@ -32,15 +32,15 @@ The studio registers five WebMCP tools and exposes the same functions on `window
 Example:
 
 ```js
-await window.webstorizer.vectorize({ image_url: "https://example.com/logo.png", preset: "logo" });
-await window.webstorizer.getSvg();
+await window.svgTrace.vectorize({ image_url: "https://example.com/logo.png", preset: "logo" });
+await window.svgTrace.getSvg();
 ```
 
 Tool failures return `{ ok: false, error }` instead of throwing. Remote images fetched by `vectorize_image` must allow CORS.
 
 ## Pages
 
-- [webstorizer](https://atyb.dev/svg-trace/): browser-based image to SVG converter and full studio.
+- [svg-trace](https://atyb.dev/svg-trace/): browser-based image to SVG converter and full studio.
 - [Logo to SVG guide](https://atyb.dev/svg-trace/guides/logo-to-svg/): Clipart preset, color cap, background removal, and cleanup for logos.
 - [Photo to SVG guide](https://atyb.dev/svg-trace/guides/photo-to-svg/): Photo and Gradient presets, color limits, and size control for photographs.
 - [Line art to SVG guide](https://atyb.dev/svg-trace/guides/line-art-to-svg/): Line preset, Centerline algorithm, and cleanup for sketches and ink.

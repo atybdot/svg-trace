@@ -607,11 +607,11 @@ export function Workbench() {
     });
 
     const unregister = registerWorkbenchTools(tools);
-    window.webstorizer = createWindowApi(tools);
+    window.svgTrace = createWindowApi(tools);
 
     return () => {
       unregister();
-      delete window.webstorizer;
+      delete window.svgTrace;
     };
   }, [describeState, onStartOver, readSvg, revectorize, vectorizeUrl]);
 

@@ -46,6 +46,6 @@ ui-sdk parts are unstyled. Style them with Tailwind using their real state attri
 ## Agent tools
 
 - `src/lib/agent/tools.ts` holds the pure tool definitions. `src/lib/agent/webmcp.ts` registers them.
-- The same tools are on `window.webstorizer` for agents without WebMCP.
+- The same tools are on `window.svgTrace` for agents without WebMCP.
 - Tool failures return `{ ok: false, error }`. Do not throw out of a tool.
 - `vectorize_image` accepts only http(s), data, or blob URLs. Remote images must allow CORS.

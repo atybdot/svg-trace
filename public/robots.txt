@@ -1,7 +1,7 @@
 User-Agent: *
 Allow: /
 
-# AI answer engines and assistants are allowed so webstorizer can be found
+# AI answer engines and assistants are allowed so svg-trace can be found
 # and cited by ChatGPT, Claude, Perplexity, Copilot, Gemini, and AI Overviews.
 User-Agent: GPTBot
 Allow: /

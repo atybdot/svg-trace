@@ -1,4 +1,4 @@
-# webstorizer
+# svg-trace
 
 Turn raster images into clean, editable SVG in the browser. No upload, no account, no install.
 
@@ -71,11 +71,11 @@ The page exposes five tools:
 | `get_svg`         | Return the full SVG markup                    |
 | `clear_image`     | Remove the current image and result           |
 
-They register with WebMCP through `document.modelContext.registerTool` or `navigator.modelContext.registerTool` where the browser provides it. The same API is on `window.webstorizer` for agents that can run page scripts:
+They register with WebMCP through `document.modelContext.registerTool` or `navigator.modelContext.registerTool` where the browser provides it. The same API is on `window.svgTrace` for agents that can run page scripts:
 
 ```js
-await window.webstorizer.vectorize({ image_url: "https://example.com/logo.png", preset: "logo" });
-await window.webstorizer.getSvg();
+await window.svgTrace.vectorize({ image_url: "https://example.com/logo.png", preset: "logo" });
+await window.svgTrace.getSvg();
 ```
 
 `image_url` must be a CORS-enabled http(s) URL or a data URL. The tools return JSON and report failures as `{ ok: false, error }`.
