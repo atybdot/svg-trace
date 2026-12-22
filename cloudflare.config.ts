@@ -2,7 +2,7 @@ import { defineConfig, triggers } from "cf/config";
 
 export default defineConfig(({ isPreview }) => ({
   worker: {
-    name: "webstorizer",
+    name: "svg-trace",
     compatibilityDate: "2026-12-02",
     workersDev: false,
     assets: {
