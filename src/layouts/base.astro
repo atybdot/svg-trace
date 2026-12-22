@@ -3,7 +3,6 @@ import { ClientRouter } from "astro:transitions";
 
 import "../styles/global.css";
 import manropeLatin from "../assets/fonts/manrope-core.woff2?url";
-import sohneMono from "../assets/fonts/test-sohne-mono.otf?url";
 
 interface Props {
   title: string;
@@ -75,7 +74,6 @@ const structuredData = jsonLd.map((item) =>
     <meta name="twitter:image" content={imageUrl} />
     <meta name="twitter:image:alt" content={imageAlt} />
     <link rel="preload" href={manropeLatin} as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href={sohneMono} as="font" type="font/otf" crossorigin />
     <link rel="icon" type="image/svg+xml" href={`${base}/favicon.svg?v=4`} />
     {structuredData.map((data) => (
       <script type="application/ld+json" set:html={data} />
@@ -105,18 +103,31 @@ const structuredData = jsonLd.map((item) =>
     <slot />
     <canvas id="glimm" transition:persist="glimm-canvas" aria-hidden="true"></canvas>
     <script>
-      import { navigate } from "astro:transitions/client";
-
-      import { mountGlimm } from "../lib/glimm";
-      import { initSmoothScroll } from "../lib/smooth-scroll";
       import { initTheme } from "../lib/theme";
 
       initTheme();
-      initSmoothScroll();
-      const canvas = document.querySelector("#glimm");
-      if (canvas instanceof HTMLCanvasElement) {
-        mountGlimm(canvas, navigate);
-      }
+
+      const whenIdle = (task: () => void) => {
+        if ("requestIdleCallback" in window) {
+          window.requestIdleCallback(task, { timeout: 2000 });
+        } else {
+          window.setTimeout(task, 200);
+        }
+      };
+
+      whenIdle(() => {
+        void import("../lib/smooth-scroll").then(({ initSmoothScroll }) => {
+          initSmoothScroll();
+        });
+        const canvas = document.querySelector("#glimm");
+        if (canvas instanceof HTMLCanvasElement) {
+          void Promise.all([import("../lib/glimm"), import("astro:transitions/client")]).then(
+            ([{ mountGlimm }, { navigate }]) => {
+              mountGlimm(canvas, navigate);
+            },
+          );
+        }
+      });
     </script>
   </body>
 </html>

@@ -12,7 +12,7 @@ const buttonVariants = cva(
         ghost: "text-muted-foreground hover:bg-secondary hover:text-foreground",
         outline: "border-border bg-background hover:bg-secondary hover:text-foreground",
         destructive: "bg-destructive/10 text-destructive hover:bg-destructive/15",
-        link: "text-primary underline-offset-4 hover:underline",
+        link: "text-link underline-offset-4 hover:underline",
         bare: "text-muted-foreground hover:bg-transparent hover:text-foreground",
         dropzone:
           "border-dashed border-border bg-transparent font-normal text-foreground hover:bg-secondary/40 data-[dragging=true]:border-ring data-[dragging=true]:bg-secondary",
