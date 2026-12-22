@@ -61,6 +61,7 @@ export function SelectField({
           <SelectPrimitive.Positioner sideOffset={6} className="z-50 outline-none">
             <SelectPrimitive.Popup
               data-slot="select-popup"
+              data-lenis-prevent
               className="max-h-72 min-w-[var(--anchor-width)] overflow-y-auto rounded-ctl border border-border bg-popover p-1 text-sm text-popover-foreground outline-none"
             >
               <SelectPrimitive.List>

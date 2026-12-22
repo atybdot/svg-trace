@@ -181,13 +181,7 @@ export function useVectorizer() {
   }, [release]);
 
   useEffect(() => {
-    const timer = window.setTimeout(() => {
-      const current = (engine.current ??= new Vectorizer());
-      current.warm();
-    }, 150);
-
     return () => {
-      window.clearTimeout(timer);
       engine.current?.dispose();
       engine.current = null;
       release(previewUrl.current, resultUrl.current);

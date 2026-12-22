@@ -9,5 +9,10 @@ dist/
 .DS_Store
 *.log
 
+# Local agent and audit artifacts
+.afk/
+audit-shots/
+.our-dist/
+
 # Rust
 rust/target/

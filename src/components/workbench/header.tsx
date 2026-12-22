@@ -1,26 +1,29 @@
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import {
   CheckIcon,
+  ChevronDownIcon,
   CopyIcon,
   DownloadIcon,
-  RotateCcwIcon,
   ThemeMoonIcon,
   ThemeSunIcon,
   UploadIcon,
 } from "@/components/ui/icons";
-import { IconSwap } from "@/components/workbench/controls";
+import { DropdownMenu } from "@/components/ui/menu";
+import { CODE_LANGUAGES, type CodeLanguage } from "@/lib/code-formats";
+import { sweepTheme } from "@/lib/glimm";
+import { applyTheme, currentTheme, THEME_EVENT, type Theme } from "@/lib/theme";
+
+import { IconSwap } from "./controls";
 
 interface StudioHeaderProps {
   hasImage: boolean;
   hasResult: boolean;
-  preparing: boolean;
-  running: boolean;
   copied: boolean;
-  onOpen: () => void;
-  onCopy: () => void;
-  onStartOver: () => void;
+  language: CodeLanguage;
+  onCopyFormat: (language: CodeLanguage) => void;
+  onNewImage: () => void;
   onDownload: () => void;
 }
 
@@ -28,74 +31,50 @@ const base = import.meta.env.BASE_URL.endsWith("/")
   ? import.meta.env.BASE_URL
   : `${import.meta.env.BASE_URL}/`;
 
-function ThemeToggle() {
-  const buttonRef = useRef<HTMLButtonElement>(null);
-  const themeRun = useRef(0);
-  const [dark, setDark] = useState(() =>
-    typeof document === "undefined" ? false : document.documentElement.classList.contains("dark"),
-  );
+const LANGUAGE_ITEMS = CODE_LANGUAGES.map((language) => ({
+  value: language.id,
+  label: language.label,
+}));
 
-  const apply = useCallback((next: boolean, persist: boolean) => {
-    const root = document.documentElement;
-    root.classList.toggle("dark", next);
-    root.style.colorScheme = next ? "dark" : "light";
-    setDark(next);
-    const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) {
-      meta.setAttribute("content", next ? "#160d12" : "#fff3e8");
-    }
-    if (persist) {
-      try {
-        localStorage.setItem("theme", next ? "dark" : "light");
-      } catch {
-        // Private mode can refuse storage. The class still applies.
-      }
-    }
+function ThemeToggle() {
+  const [dark, setDark] = useState(false);
+
+  useEffect(() => {
+    const sync = (event?: Event) => {
+      setDark(event ? (event as CustomEvent<string>).detail === "dark" : currentTheme() === "dark");
+    };
+    const frame = window.requestAnimationFrame(() => sync());
+    window.addEventListener(THEME_EVENT, sync);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.removeEventListener(THEME_EVENT, sync);
+    };
   }, []);
 
+  const apply = useCallback((next: boolean, persist: boolean) => {
+    applyTheme(next ? "dark" : "light", { persist });
+    setDark(next);
+  }, []);
+
+  const pendingTheme = useRef<Theme | null>(null);
+
   const toggle = useCallback(() => {
-    const root = document.documentElement;
-    const next = !root.classList.contains("dark");
-    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const current = pendingTheme.current ?? currentTheme();
+    const theme: Theme = current === "dark" ? "light" : "dark";
+    pendingTheme.current = theme;
 
-    const run = (themeRun.current += 1);
-    const cleanup = () => {
-      if (themeRun.current === run) {
-        root.classList.remove("theme-switching");
+    sweepTheme(theme, () => {
+      if (pendingTheme.current === theme) {
+        pendingTheme.current = null;
       }
-    };
-    root.classList.add("theme-switching");
-
-    if (reduceMotion || typeof document.startViewTransition !== "function") {
-      apply(next, true);
-      window.requestAnimationFrame(() => {
-        window.requestAnimationFrame(cleanup);
-      });
-      return;
-    }
-
-    const rect = buttonRef.current?.getBoundingClientRect();
-    const x = rect ? rect.left + rect.width / 2 : window.innerWidth - 32;
-    const y = rect ? rect.top + rect.height / 2 : 32;
-    const radius = Math.hypot(
-      Math.max(x, window.innerWidth - x),
-      Math.max(y, window.innerHeight - y),
-    );
-    root.style.setProperty("--theme-x", `${x}px`);
-    root.style.setProperty("--theme-y", `${y}px`);
-    root.style.setProperty("--theme-r", `${Math.ceil(radius)}px`);
-
-    const transition = document.startViewTransition(() => {
-      apply(next, true);
+      apply(theme === "dark", true);
     });
-    transition.finished.then(cleanup, cleanup);
   }, [apply]);
 
   const label = dark ? "Switch to light theme" : "Switch to dark theme";
 
   return (
     <Button
-      ref={buttonRef}
       variant="ghost"
       size="icon"
       className="relative"
@@ -112,114 +91,76 @@ function ThemeToggle() {
 export function StudioHeader({
   hasImage,
   hasResult,
-  preparing,
-  running,
   copied,
-  onOpen,
-  onCopy,
-  onStartOver,
+  language,
+  onCopyFormat,
+  onNewImage,
   onDownload,
 }: StudioHeaderProps) {
+  const languageLabel = CODE_LANGUAGES.find((item) => item.id === language)?.label ?? "SVG";
+
   return (
     <header className="studio-header">
       <div className="studio-header-inner">
         <a
           href={base}
-          className="flex min-w-0 items-center gap-2.5 rounded-ctl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          className="flex shrink-0 items-center gap-2 rounded-ctl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:gap-2.5"
         >
-          <svg viewBox="0 0 32 32" aria-hidden="true" className="size-5 shrink-0 text-foreground">
-            <path
-              d="M9 21.5c0-6.5 4-10.5 14-10.5"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2.4"
-              stroke-linecap="round"
-            />
-            <circle cx="9" cy="21.5" r="2.6" fill="currentColor" />
-            <circle cx="23" cy="11" r="2.6" fill="currentColor" />
-          </svg>
-          <span className="truncate text-xl leading-none font-bold tracking-tight">svg-trace</span>
+          <img
+            src={`${base}favicon.svg?v=4`}
+            alt=""
+            width={28}
+            height={28}
+            className="size-7 shrink-0"
+          />
+          <span className="studio-wordmark text-base leading-tight font-bold tracking-tight whitespace-nowrap sm:text-lg">
+            svg-trace
+          </span>
         </a>
 
-        <div className="flex shrink-0 items-center gap-1.5">
-          <div className="hidden items-center gap-1.5 md:flex">
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={onOpen}
-              aria-label="Open image"
-              title="Open image"
-              disabled={preparing || running}
-            >
-              <UploadIcon />
-            </Button>
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={onStartOver}
-              aria-label="Start over"
-              title="Start over"
-              disabled={!hasImage}
-            >
-              <RotateCcwIcon />
-            </Button>
-            <span aria-hidden="true" className="mx-0.5 h-6 w-px bg-border" />
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={onCopy}
-              aria-label={copied ? "SVG code copied" : "Copy SVG code"}
-              title={copied ? "SVG code copied" : "Copy SVG code"}
-              disabled={!hasResult}
-            >
-              <IconSwap swapped={copied} first={<CopyIcon />} second={<CheckIcon />} />
-              <span>Copy</span>
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={onDownload}
-              disabled={!hasResult}
-              aria-label="Download SVG"
-              title="Download SVG"
-            >
-              <DownloadIcon />
-              <span>Download</span>
-            </Button>
-          </div>
-          <div className="flex items-center gap-1.5 md:hidden">
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={onOpen}
-              aria-label="Open image"
-              title="Open image"
-              disabled={preparing || running}
-            >
-              <UploadIcon />
-            </Button>
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={onCopy}
-              aria-label={copied ? "SVG code copied" : "Copy SVG code"}
-              title={copied ? "SVG code copied" : "Copy SVG code"}
-              disabled={!hasResult}
-            >
-              <IconSwap swapped={copied} first={<CopyIcon />} second={<CheckIcon />} />
-            </Button>
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={onDownload}
-              disabled={!hasResult}
-              aria-label="Download SVG"
-              title="Download SVG"
-            >
-              <DownloadIcon />
-            </Button>
-          </div>
-          <span aria-hidden="true" className="mx-0.5 h-6 w-px bg-border" />
+        <div className="studio-header-actions">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={onNewImage}
+            aria-label="New image"
+            title="New image"
+            disabled={!hasImage}
+          >
+            <UploadIcon />
+            <span className="hidden sm:inline">New image</span>
+          </Button>
+
+          <DropdownMenu
+            wide
+            ariaLabel={`Copy code as ${languageLabel}`}
+            trigger={
+              <>
+                <IconSwap swapped={copied} first={<CopyIcon />} second={<CheckIcon />} />
+                <span className="hidden sm:inline">Copy {languageLabel}</span>
+                <span className="flex">
+                  <ChevronDownIcon className="size-4" />
+                </span>
+              </>
+            }
+            value={language}
+            items={LANGUAGE_ITEMS}
+            onChange={(next) => onCopyFormat(next as CodeLanguage)}
+            disabled={!hasResult}
+          />
+
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={onDownload}
+            disabled={!hasResult}
+            aria-label="Download SVG"
+            title="Download SVG"
+          >
+            <DownloadIcon />
+            <span className="hidden sm:inline">Download</span>
+          </Button>
+
           <ThemeToggle />
         </div>
       </div>

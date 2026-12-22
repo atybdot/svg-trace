@@ -1,18 +1,13 @@
-import { cn } from "cn";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { ImagePlusIcon, LoaderSpinnerIcon, UndoIcon } from "@/components/ui/icons";
-import { Modal } from "@/components/ui/modal";
 import { Slider } from "@/components/ui/slider";
 import { Toaster } from "@/components/ui/sonner";
-import { CodeDialog } from "@/components/workbench/code-dialog";
 import { StudioHeader } from "@/components/workbench/header";
 import { Inspector } from "@/components/workbench/inspector";
 import { PresetTabs } from "@/components/workbench/preset-tabs";
-import { SettingsForm } from "@/components/workbench/settings";
-import { Viewer } from "@/components/workbench/viewer";
 import { useVectorizer, type RunOutcome } from "@/hooks/use-vectorizer";
 import {
   createWindowApi,
@@ -22,11 +17,13 @@ import {
   type AgentState,
 } from "@/lib/agent/tools";
 import { registerWorkbenchTools } from "@/lib/agent/webmcp";
+import { CODE_LANGUAGES, formatCode, type CodeLanguage } from "@/lib/code-formats";
 import { downloadSvg, type PreparedImage } from "@/lib/image";
 import { DETAIL_STEPS } from "@/lib/presets";
 import {
   buildEngineConfig,
   clearCustomPalette,
+  countChangedSettings,
   fromAgentPreset,
   initialStudioState,
   setStudioField,
@@ -35,6 +32,30 @@ import {
   type StudioPresetId,
   type StudioState,
 } from "@/lib/studio-config";
+
+const SettingsDialog = lazy(() =>
+  import("@/components/workbench/settings").then((module) => ({
+    default: module.SettingsDialog,
+  })),
+);
+
+const Viewer = lazy(() =>
+  import("@/components/workbench/viewer").then((module) => ({
+    default: module.Viewer,
+  })),
+);
+
+function prefetchViewer(): void {
+  void import("@/components/workbench/viewer");
+}
+
+function ViewerFallback() {
+  return (
+    <section className="surface stage" aria-label="Preview" aria-busy="true">
+      <div className="stage-art" />
+    </section>
+  );
+}
 
 const ACCEPT = "image/png,image/jpeg,image/webp,image/gif,image/bmp";
 const INLINE_SVG_LIMIT = 250_000;
@@ -153,7 +174,8 @@ export function Workbench() {
   const [suggested, setSuggested] = useState<string[][] | null>(null);
   const [suggesting, setSuggesting] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const [codeOpen, setCodeOpen] = useState(false);
+  const [settingsMounted, setSettingsMounted] = useState(false);
+  const [language, setLanguage] = useState<CodeLanguage>("svg");
   const [historyDepth, setHistoryDepth] = useState(0);
 
   const configRef = useRef(config);
@@ -161,6 +183,9 @@ export function Workbench() {
   const failedKeyRef = useRef<string | null>(null);
 
   const inputRef = useRef<HTMLInputElement>(null);
+  const dropzoneRef = useRef<HTMLButtonElement>(null);
+  const mainRef = useRef<HTMLElement>(null);
+  const pendingFocus = useRef<"dropzone" | "main" | null>(null);
   const copiedTimer = useRef<number | null>(null);
   const loadToken = useRef(0);
   const suggestToken = useRef(0);
@@ -279,12 +304,17 @@ export function Workbench() {
 
   const accept = useCallback(
     async (file: File) => {
+      const active = document.activeElement;
+      pendingFocus.current =
+        active === dropzoneRef.current || active === inputRef.current ? "main" : null;
+      prefetchViewer();
       const token = loadToken.current + 1;
       loadToken.current = token;
       suggestToken.current += 1;
       setDragging(false);
       setPreparing(true);
       setSuggested(null);
+      setSuggesting(false);
 
       const next = clearCustomPalette(live.current.config);
       setConfig(next);
@@ -298,6 +328,7 @@ export function Workbench() {
         await run(buildEngineConfig(next));
       } catch (cause) {
         if (token === loadToken.current) {
+          pendingFocus.current = null;
           const message = cause instanceof Error ? cause.message : "That image could not be loaded";
           toast.error(message);
         }
@@ -396,22 +427,27 @@ export function Workbench() {
     [changeConfig],
   );
 
-  const onCopy = useCallback(async () => {
-    if (!result) {
-      return;
-    }
-    try {
-      await navigator.clipboard.writeText(result.document.svg);
-      setCopied(true);
-      toast.success("SVG copied");
-      if (copiedTimer.current) {
-        window.clearTimeout(copiedTimer.current);
+  const copyCode = useCallback(
+    async (next: CodeLanguage) => {
+      if (!result) {
+        return;
       }
-      copiedTimer.current = window.setTimeout(() => setCopied(false), 1600);
-    } catch {
-      toast.error("Clipboard is blocked. Download the file instead.");
-    }
-  }, [result]);
+      try {
+        await navigator.clipboard.writeText(formatCode(result.document.svg, next));
+        setLanguage(next);
+        setCopied(true);
+        const formatLabel = CODE_LANGUAGES.find((item) => item.id === next)?.label ?? "SVG";
+        toast.success(`Copied ${formatLabel}`);
+        if (copiedTimer.current) {
+          window.clearTimeout(copiedTimer.current);
+        }
+        copiedTimer.current = window.setTimeout(() => setCopied(false), 1600);
+      } catch {
+        toast.error("Clipboard is blocked. Download the file instead.");
+      }
+    },
+    [result],
+  );
 
   const onDownload = useCallback(() => {
     if (!result) {
@@ -420,8 +456,8 @@ export function Workbench() {
     downloadSvg(result.document.svg, image?.name ?? "vector");
   }, [result, image]);
 
-  const onSuggest = useCallback(async () => {
-    if (!live.current.image || suggesting) {
+  const suggestForImage = useCallback(async () => {
+    if (!live.current.image) {
       return;
     }
     const token = suggestToken.current + 1;
@@ -441,7 +477,23 @@ export function Workbench() {
         setSuggesting(false);
       }
     }
-  }, [suggestPalettes, suggesting]);
+  }, [suggestPalettes]);
+
+  const previousStatus = useRef(status);
+  const suggestedFor = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (
+      previousStatus.current === "running" &&
+      status === "done" &&
+      image &&
+      suggestedFor.current !== image.url
+    ) {
+      suggestedFor.current = image.url;
+      void suggestForImage();
+    }
+    previousStatus.current = status;
+  }, [status, image, suggestForImage]);
 
   const onUsePalette = useCallback(
     (colors: string[]) => {
@@ -454,7 +506,21 @@ export function Workbench() {
     changeConfig((current) => clearCustomPalette(current));
   }, [changeConfig]);
 
+  useEffect(() => {
+    const target = pendingFocus.current;
+    if (!target) {
+      return;
+    }
+    pendingFocus.current = null;
+    if (target === "dropzone" && !image) {
+      dropzoneRef.current?.focus({ preventScroll: true });
+    } else if (target === "main" && image) {
+      mainRef.current?.focus({ preventScroll: true });
+    }
+  }, [image]);
+
   const onStartOver = useCallback(() => {
+    pendingFocus.current = "dropzone";
     loadToken.current += 1;
     suggestToken.current += 1;
     clear();
@@ -463,6 +529,7 @@ export function Workbench() {
     setConfig((current) => clearCustomPalette(current));
     setSuggested(null);
     setSuggesting(false);
+    suggestedFor.current = null;
     setPreparing(false);
   }, [clear]);
 
@@ -615,6 +682,11 @@ export function Workbench() {
     };
   }, [describeState, onStartOver, readSvg, revectorize, vectorizeUrl]);
 
+  const changedSettings = countChangedSettings(config);
+  const prefetchSettings = useCallback(() => {
+    void import("@/components/workbench/settings");
+  }, []);
+
   const quickControls = [
     {
       label: "Overlap",
@@ -664,16 +736,14 @@ export function Workbench() {
         <StudioHeader
           hasImage={Boolean(image)}
           hasResult={Boolean(result)}
-          preparing={preparing}
-          running={running}
           copied={copied}
-          onOpen={choose}
-          onCopy={onCopy}
-          onStartOver={onStartOver}
+          language={language}
+          onCopyFormat={copyCode}
+          onNewImage={onStartOver}
           onDownload={onDownload}
         />
 
-        <main className="studio-main">
+        <main ref={mainRef} tabIndex={-1} className="studio-main outline-none">
           <div
             className="studio-workspace"
             onDragEnter={(event) => {
@@ -703,12 +773,14 @@ export function Workbench() {
                 <PresetTabs value={config.preset} onChange={onPreset} />
               </div>
 
-              <div className="ribbon-quick hidden xl:flex">
+              <div className="ribbon-quick">
                 {quickControls.map((control) => (
-                  <div key={control.field} className="w-36">
+                  <div key={control.field} className="quick-control">
                     <div className="flex items-baseline justify-between gap-2">
-                      <span className="text-2xs font-medium text-foreground">{control.label}</span>
-                      <span className="font-mono text-2xs text-muted-foreground tabular-nums">
+                      <span className="text-xs font-medium text-muted-foreground">
+                        {control.label}
+                      </span>
+                      <span className="font-mono text-xs text-foreground tabular-nums">
                         {control.format(control.value)}
                       </span>
                     </div>
@@ -742,15 +814,40 @@ export function Workbench() {
                   <UndoIcon />
                 </Button>
                 <Button
-                  variant="outline"
+                  variant="secondary"
                   size="sm"
-                  onClick={() => setSettingsOpen(true)}
-                  aria-label="Open settings"
+                  className="relative min-w-28 justify-center"
+                  onClick={() => {
+                    setSettingsMounted(true);
+                    setSettingsOpen(true);
+                  }}
+                  onPointerEnter={prefetchSettings}
+                  onFocus={prefetchSettings}
+                  aria-label={
+                    changedSettings > 0
+                      ? `Open settings, ${changedSettings} changed`
+                      : "Open settings"
+                  }
                   title="All settings"
                 >
-                  Settings
+                  <span>Settings</span>
+                  {changedSettings > 0 ? (
+                    <span
+                      aria-hidden="true"
+                      className="absolute right-2 font-mono text-2xs text-primary tabular-nums"
+                    >
+                      {changedSettings}
+                    </span>
+                  ) : null}
                 </Button>
-                <Button size="sm" className="w-32" onClick={handleRun} disabled={!canRun}>
+                <Button
+                  size="sm"
+                  className="w-32"
+                  onClick={handleRun}
+                  disabled={!image}
+                  aria-disabled={!canRun || undefined}
+                  aria-busy={running || preparing || undefined}
+                >
                   {running || preparing ? <LoaderSpinnerIcon /> : null}
                   {label}
                 </Button>
@@ -758,55 +855,55 @@ export function Workbench() {
             </section>
 
             {image ? (
-              <Viewer
-                key={image.url}
-                image={image}
-                result={result}
-                svgUrl={svgUrl}
-                status={status}
-              />
+              <Suspense fallback={<ViewerFallback />}>
+                <Viewer
+                  key={image.url}
+                  image={image}
+                  result={result}
+                  svgUrl={svgUrl}
+                  status={status}
+                />
+              </Suspense>
             ) : (
-              <section className="surface stage" aria-label="Preview">
+              <section className="surface stage stage-empty" aria-label="Preview">
                 <div className="stage-art">
-                  <label
-                    htmlFor="studio-file"
-                    className={cn(
-                      "flex w-full max-w-md cursor-pointer flex-col items-center justify-center rounded-box border border-dashed px-6 py-12 text-center transition-colors duration-200 ease-out-strong",
-                      dragging
-                        ? "border-foreground/40 bg-foreground/5"
-                        : "border-muted-foreground/30 hover:border-foreground/25",
-                    )}
+                  <Button
+                    ref={dropzoneRef}
+                    type="button"
+                    variant="dropzone"
+                    size="drop"
+                    data-dragging={dragging ? "true" : "false"}
+                    onClick={choose}
+                    onPointerEnter={prefetchViewer}
+                    onFocus={prefetchViewer}
+                    onTouchStart={prefetchViewer}
                   >
-                    <span className="grid size-12 place-items-center rounded-full bg-tray text-muted-foreground">
-                      <ImagePlusIcon />
+                    <span className="drop-icon">
+                      <ImagePlusIcon className="size-6" />
                     </span>
-                    <span className="mt-4 text-3xl leading-none font-semibold tracking-tight">
+                    <span className="text-2xl leading-tight font-semibold tracking-tight sm:text-3xl">
                       Drop an image
                     </span>
                     <span className="mt-2 text-sm text-muted-foreground">
-                      PNG, JPEG, WebP · paste or drop
+                      PNG, JPEG, WebP, GIF, or BMP
                     </span>
-                    <span className="mt-5 inline-flex h-9 items-center rounded-ctl bg-primary px-4 text-sm font-medium text-primary-foreground">
+                    <span className="mt-6 inline-flex h-10 items-center rounded-ctl bg-primary px-5 text-sm font-medium text-primary-foreground">
                       Choose image
                     </span>
-                  </label>
+                  </Button>
                 </div>
               </section>
             )}
 
             <Inspector
-              image={image}
               result={result}
-              status={status}
               lastMs={lastMs}
               threads={threads}
               suggested={suggested}
               suggesting={suggesting}
               customPalette={config.custom_palette}
-              onSuggest={onSuggest}
               onUsePalette={onUsePalette}
               onClearPalette={onClearPalette}
-              onOpenCode={() => setCodeOpen(true)}
             />
 
             {error && image ? (
@@ -823,32 +920,16 @@ export function Workbench() {
         </main>
       </div>
 
-      <Modal
-        open={settingsOpen}
-        onClose={() => setSettingsOpen(false)}
-        title="Settings"
-        wide
-        actions={
-          <Button
-            variant="ghost"
-            size="icon-xs"
-            onClick={undo}
-            disabled={historyDepth === 0}
-            aria-label="Undo last setting change"
-            title="Undo (Ctrl+Z)"
-          >
-            <UndoIcon />
-          </Button>
-        }
-      >
-        <SettingsForm state={config} onChange={(next) => changeConfig(() => next)} />
-      </Modal>
-
-      <CodeDialog
-        open={codeOpen}
-        onClose={() => setCodeOpen(false)}
-        svg={result?.document.svg ?? ""}
-      />
+      {settingsMounted ? (
+        <Suspense fallback={null}>
+          <SettingsDialog
+            open={settingsOpen}
+            state={config}
+            onChange={(next) => changeConfig(() => next)}
+            onClose={() => setSettingsOpen(false)}
+          />
+        </Suspense>
+      ) : null}
     </>
   );
 }

@@ -10,16 +10,32 @@ interface ModalProps {
   open: boolean;
   onClose: () => void;
   title: string;
+  meta?: ReactNode;
   actions?: ReactNode;
+  footer?: ReactNode;
   children: ReactNode;
-  wide?: boolean;
+  size?: "default" | "wide" | "settings";
 }
 
 const FOCUSABLE =
   'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
-export function Modal({ open, onClose, title, actions, children, wide = false }: ModalProps) {
+export function Modal({
+  open,
+  onClose,
+  title,
+  meta,
+  actions,
+  footer,
+  children,
+  size = "default",
+}: ModalProps) {
   const panelRef = useRef<HTMLDivElement>(null);
+  const onCloseRef = useRef(onClose);
+
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  });
 
   useEffect(() => {
     if (!open) {
@@ -46,7 +62,7 @@ export function Modal({ open, onClose, title, actions, children, wide = false }:
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         event.preventDefault();
-        onClose();
+        onCloseRef.current();
         return;
       }
       if (event.key !== "Tab" || !panel) {
@@ -74,15 +90,15 @@ export function Modal({ open, onClose, title, actions, children, wide = false }:
       root.style.overflow = previousOverflow;
       previous?.focus();
     };
-  }, [open, onClose]);
-
-  if (!open) {
-    return null;
-  }
+  }, [open]);
 
   return (
     <div
       className="modal-layer"
+      data-lenis-prevent
+      data-open={open}
+      inert={!open}
+      aria-hidden={!open}
       role="presentation"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) {
@@ -92,14 +108,21 @@ export function Modal({ open, onClose, title, actions, children, wide = false }:
     >
       <div
         ref={panelRef}
-        className={cn("surface modal-panel", wide && "modal-panel-wide")}
+        className={cn(
+          "surface modal-panel",
+          size === "wide" && "modal-panel-wide",
+          size === "settings" && "modal-panel-settings",
+        )}
         role="dialog"
         aria-modal="true"
         aria-label={title}
         tabIndex={-1}
       >
         <header className="modal-head">
-          <h2 className="modal-title">{title}</h2>
+          <div className="flex min-w-0 items-center gap-3">
+            <h2 className="modal-title">{title}</h2>
+            {meta}
+          </div>
           <div className="flex shrink-0 items-center gap-1">
             {actions}
             <Button
@@ -114,6 +137,7 @@ export function Modal({ open, onClose, title, actions, children, wide = false }:
           </div>
         </header>
         <div className="modal-body scroll-thin">{children}</div>
+        {footer ? <footer className="modal-foot">{footer}</footer> : null}
       </div>
     </div>
   );

@@ -1,27 +1,36 @@
 ---
 const base = import.meta.env.BASE_URL.replace(/\/$/, "");
-const year = new Date().getFullYear();
 ---
 
-<footer class="border-t border-border">
-  <div
-    class="studio-wrap flex flex-col gap-4 py-8 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between"
-  >
-    <p>
-      svg-trace by{" "}
-      <a
-        href="https://atyb.dev/"
-        class="rounded-ctl font-medium text-foreground underline underline-offset-4 transition-colors duration-150 ease-out-strong hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-      >
-        atyb
-      </a>
-      . MIT licensed engine. {year}.
-    </p>
-    <nav aria-label="Footer">
-      <ul class="flex flex-wrap items-center gap-x-5 gap-y-2">
+<footer class="site-footer border-t border-border">
+  <div class="studio-wrap flex flex-col gap-4 py-8 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-end">
+    <nav aria-label="Footer" class="self-end sm:self-auto">
+      <ul class="flex flex-wrap items-center gap-x-5 gap-y-2 font-light">
+        <li>
+          <a
+            href="https://atyb.dev/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="rounded-ctl underline underline-offset-4 decoration-muted-foreground/50 transition-colors duration-150 ease-out-strong hover:text-foreground hover:decoration-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          >
+            atyb.dev
+          </a>
+        </li>
+        <li>
+          <a
+            href="https://github.com/atybdot/webstorizer"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="rounded-ctl underline underline-offset-4 decoration-muted-foreground/50 transition-colors duration-150 ease-out-strong hover:text-foreground hover:decoration-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          >
+            github
+          </a>
+        </li>
         <li>
           <a
             href={`${base}/llms.txt`}
+            data-glimm-skip
+            data-astro-reload
             class="rounded-ctl transition-colors duration-150 ease-out-strong hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
           >
             llms.txt
@@ -30,9 +39,11 @@ const year = new Date().getFullYear();
         <li>
           <a
             href={`${base}/sitemap.xml`}
+            data-glimm-skip
+            data-astro-reload
             class="rounded-ctl transition-colors duration-150 ease-out-strong hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
           >
-            Sitemap
+            sitemap
           </a>
         </li>
       </ul>

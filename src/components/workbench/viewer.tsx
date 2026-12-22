@@ -1,22 +1,91 @@
 import { cn } from "cn";
 import {
+  useEffect,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
-  type CSSProperties,
   type KeyboardEvent,
   type PointerEvent as ReactPointerEvent,
 } from "react";
 
 import { Button } from "@/components/ui/button";
 import { ChevronsLeftRightIcon, MinusIcon, PlusIcon } from "@/components/ui/icons";
+import { SegmentedControl } from "@/components/ui/segmented";
 import { SelectField } from "@/components/ui/select";
+import { EdgeHighlight } from "@/components/workbench/edge-highlight";
 import type { Status } from "@/hooks/use-vectorizer";
 import type { VectorizeResult } from "@/lib/engine/types";
 import type { PreparedImage } from "@/lib/image";
+import {
+  buildTraceGeometry,
+  countTracePaths,
+  TRACE_BUSY_CROSSFADE_MS,
+  TRACE_CROSSFADE_MS,
+  TRACE_PATH_LIMIT,
+  TRACE_PENDING_DELAY_MS,
+  TRACE_REVEAL_MS,
+} from "@/lib/trace-effect";
 
 type ViewMode = "compare" | "svg" | "original";
 type ViewerBackground = "checker" | "light" | "dark" | "mid";
+type DoneKind = "reveal" | "crossfade";
+type TracePhase = "idle" | "pending" | DoneKind | "settled";
+
+interface DoneAnimation {
+  kind: DoneKind;
+  ms: number;
+  id: number;
+}
+
+interface TimelineState {
+  status: Status;
+  doneAnim: DoneAnimation | null;
+  settled: boolean;
+  hasRevealed: boolean;
+}
+
+const CROSSFADE_EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
+const DRAW_EASE = "cubic-bezier(0.33, 1, 0.68, 1)";
+const DIM_OPACITY = 0.85;
+
+function prefersReducedMotion(): boolean {
+  return (
+    typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
+}
+
+function useReducedMotion(): boolean {
+  const [reduced, setReduced] = useState(prefersReducedMotion);
+
+  useEffect(() => {
+    const query = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const onChange = () => setReduced(query.matches);
+    query.addEventListener("change", onChange);
+    return () => query.removeEventListener("change", onChange);
+  }, []);
+
+  return reduced;
+}
+
+function opacityOf(element: Element | null, fallback: number): number {
+  if (!element) {
+    return fallback;
+  }
+  const value = Number.parseFloat(getComputedStyle(element).opacity);
+  return Number.isFinite(value) ? value : fallback;
+}
+
+function pendingProgress(elapsedMs: number, reduced: boolean): number {
+  if (elapsedMs < TRACE_PENDING_DELAY_MS) {
+    return 0;
+  }
+  if (reduced) {
+    return 1;
+  }
+  const progress = Math.min(1, (elapsedMs - TRACE_PENDING_DELAY_MS) / 200);
+  return 1 - (1 - progress) ** 3;
+}
 
 const MODES: { value: ViewMode; label: string }[] = [
   { value: "compare", label: "Compare" },
@@ -68,7 +137,54 @@ export function Viewer({ image, result, svgUrl, status }: ViewerProps) {
   const [wipe, setWipe] = useState(50);
   const [fit, setFit] = useState({ left: 0, top: 0, width: 0, height: 0 });
   const areaRef = useRef<HTMLDivElement>(null);
+  const originalRef = useRef<HTMLDivElement>(null);
+  const resultRef = useRef<HTMLImageElement>(null);
+  const dividerRef = useRef<HTMLDivElement>(null);
+  const edgeCanvasRef = useRef<HTMLCanvasElement>(null);
+  const traceOverlayRef = useRef<SVGSVGElement>(null);
+  const pendingOpacity = useRef({ original: 1, canvas: 0 });
   const drag = useRef<{ x: number; y: number; active: boolean } | null>(null);
+  const [timeline, setTimeline] = useState<TimelineState>(() => ({
+    status,
+    doneAnim: null,
+    settled: status === "done",
+    hasRevealed: status === "done",
+  }));
+  const reducedMotion = useReducedMotion();
+  const running = status === "running";
+  const artReady = fit.width > 0;
+  const traceGeometry = useMemo(() => (result ? buildTraceGeometry(result) : null), [result]);
+
+  // Pick the full reveal or a quick crossfade during render when a run lands.
+  if (timeline.status !== status) {
+    if (status === "running") {
+      setTimeline({ ...timeline, status, doneAnim: null, settled: false });
+    } else if (timeline.status === "running" && status === "done" && result) {
+      const firstTrace = !timeline.hasRevealed;
+      let kind: DoneKind = "crossfade";
+      let ms = TRACE_CROSSFADE_MS;
+
+      if (firstTrace) {
+        if (countTracePaths(result) > TRACE_PATH_LIMIT) {
+          ms = TRACE_BUSY_CROSSFADE_MS;
+        } else if (!reducedMotion) {
+          kind = "reveal";
+          ms = TRACE_REVEAL_MS;
+        }
+      }
+
+      setTimeline({
+        status,
+        doneAnim: { kind, ms, id: (timeline.doneAnim?.id ?? 0) + 1 },
+        settled: false,
+        hasRevealed: true,
+      });
+    } else {
+      setTimeline({ ...timeline, status });
+    }
+  }
+
+  const { doneAnim, settled } = timeline;
 
   useLayoutEffect(() => {
     const area = areaRef.current;
@@ -97,6 +213,151 @@ export function Viewer({ image, result, svgUrl, status }: ViewerProps) {
     observer.observe(area);
     return () => observer.disconnect();
   }, [image.width, image.height]);
+
+  // Pending: dim the source slightly and fade in the edge outline after 150ms.
+  useLayoutEffect(() => {
+    if (!running || !artReady) {
+      return;
+    }
+
+    const original = originalRef.current;
+    const canvas = edgeCanvasRef.current;
+    const opacityCarry = pendingOpacity.current;
+    const fromOriginal = opacityOf(original, 1);
+    const fromCanvas = opacityOf(canvas, 0);
+    const startedAt = performance.now();
+    const animations: Animation[] = [];
+    const fade = (element: Element | null, from: number, to: number) => {
+      if (!element) {
+        return;
+      }
+      animations.push(
+        element.animate([{ opacity: from }, { opacity: to }], {
+          delay: TRACE_PENDING_DELAY_MS,
+          duration: reducedMotion ? 0 : 200,
+          easing: CROSSFADE_EASE,
+          fill: "both",
+        }),
+      );
+    };
+
+    fade(original, fromOriginal, DIM_OPACITY);
+    fade(canvas, fromCanvas, 1);
+
+    return () => {
+      const progress = pendingProgress(performance.now() - startedAt, reducedMotion);
+      opacityCarry.original = fromOriginal + (DIM_OPACITY - fromOriginal) * progress;
+      opacityCarry.canvas = fromCanvas + (1 - fromCanvas) * progress;
+      for (const animation of animations) {
+        animation.cancel();
+      }
+    };
+  }, [running, reducedMotion, artReady]);
+
+  // Done: drive the finite timeline, then hand the viewer back to its resting styles.
+  useLayoutEffect(() => {
+    if (!doneAnim) {
+      return;
+    }
+
+    const { kind, ms } = doneAnim;
+    const reveal = kind === "reveal";
+    const animations: Animation[] = [];
+    const play = (
+      target: Element | null,
+      keyframes: Keyframe[],
+      options: KeyframeAnimationOptions,
+    ) => {
+      if (target) {
+        animations.push(target.animate(keyframes, options));
+      }
+    };
+
+    const canvas = edgeCanvasRef.current;
+    const original = originalRef.current;
+    const resultImage = resultRef.current;
+    const divider = dividerRef.current;
+    const overlay = traceOverlayRef.current;
+    const from = pendingOpacity.current;
+
+    play(canvas, [{ opacity: from.canvas }, { opacity: 0 }], {
+      duration: reveal ? 250 : ms,
+      easing: "linear",
+      fill: "both",
+    });
+
+    play(original, [{ opacity: from.original }, { opacity: 1 }], {
+      delay: reveal ? 350 : 0,
+      duration: reveal ? 250 : ms,
+      easing: CROSSFADE_EASE,
+      fill: "both",
+    });
+
+    play(resultImage, [{ opacity: 0 }, { opacity: 1 }], {
+      delay: reveal ? 350 : 0,
+      duration: reveal ? 250 : ms,
+      easing: reveal ? CROSSFADE_EASE : "linear",
+      fill: "both",
+    });
+
+    play(divider, [{ opacity: 0 }, { opacity: 1 }], {
+      delay: reveal ? 500 : 0,
+      duration: reveal ? 200 : ms,
+      easing: "linear",
+      fill: "both",
+    });
+
+    if (reveal && overlay) {
+      const strokes = overlay.querySelectorAll<SVGPathElement>("[data-trace-stroke]");
+      strokes.forEach((stroke, index) => {
+        play(stroke, [{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], {
+          delay: (index / strokes.length) * 150,
+          duration: 200,
+          easing: DRAW_EASE,
+          fill: "both",
+        });
+      });
+
+      const anchors = overlay.querySelectorAll<SVGRectElement>("[data-trace-anchor]");
+      anchors.forEach((anchor, index) => {
+        play(
+          anchor,
+          [
+            { opacity: 0, transform: "scale(0)" },
+            { opacity: 1, transform: "scale(1)" },
+          ],
+          {
+            delay: 150 + (index / anchors.length) * 100,
+            duration: 150,
+            easing: DRAW_EASE,
+            fill: "both",
+          },
+        );
+      });
+
+      play(overlay, [{ opacity: 1 }, { opacity: 0 }], {
+        delay: 500,
+        duration: 200,
+        easing: "linear",
+        fill: "both",
+      });
+    }
+
+    const timer = window.setTimeout(() => {
+      setTimeline((current) =>
+        current.doneAnim?.id === doneAnim.id
+          ? { ...current, doneAnim: null, settled: true }
+          : current,
+      );
+    }, ms);
+
+    return () => {
+      window.clearTimeout(timer);
+      for (const animation of animations) {
+        animation.cancel();
+      }
+    };
+  }, [doneAnim]);
 
   const setZoomLevel = (next: number) => {
     const clamped = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, Number(next.toFixed(2))));
@@ -183,10 +444,19 @@ export function Viewer({ image, result, svgUrl, status }: ViewerProps) {
     }
   };
 
-  const running = status === "running";
   const hasSvg = Boolean(result && svgUrl);
   const showSvg = hasSvg && mode !== "original" && !running;
   const showOriginal = mode !== "svg" || !hasSvg || running;
+  const phase: TracePhase = running
+    ? "pending"
+    : doneAnim
+      ? doneAnim.kind
+      : settled
+        ? "settled"
+        : "idle";
+  const resting = phase === "settled" || phase === "idle";
+  const showTraceOverlay = doneAnim?.kind === "reveal" && Boolean(traceGeometry) && showSvg;
+  const anchorUnit = traceGeometry && fit.width > 0 ? traceGeometry.width / fit.width : 1;
   const layerStyle = {
     transform: `translate3d(${pan.x}px, ${pan.y}px, 0) scale(${zoom})`,
   };
@@ -194,8 +464,25 @@ export function Viewer({ image, result, svgUrl, status }: ViewerProps) {
   const inCompare = mode === "compare" && showSvg;
 
   return (
-    <section className={cn("surface stage", BACKGROUND_CLASS[background])} aria-label="Preview">
-      <div className="stage-art">
+    <section className="surface stage" aria-label="Preview">
+      <div className="viewer-bar">
+        <div className="chip-bar min-w-0">
+          <span className="max-w-32 truncate px-2 font-mono text-2xs text-foreground sm:max-w-56">
+            {image.name}
+          </span>
+          <span className="hidden shrink-0 px-2 font-mono text-2xs text-muted-foreground tabular-nums sm:inline">
+            {image.width} × {image.height}
+          </span>
+        </div>
+        <SegmentedControl
+          ariaLabel="View mode"
+          value={mode}
+          options={MODES}
+          onChange={(next) => setMode(next)}
+        />
+      </div>
+
+      <div className={cn("stage-art", BACKGROUND_CLASS[background])}>
         <div
           ref={areaRef}
           className={cn("art-area", cursorClass, zoom > 1 ? "touch-none" : "")}
@@ -211,42 +498,70 @@ export function Viewer({ image, result, svgUrl, status }: ViewerProps) {
               style={{ left: fit.left, top: fit.top, width: fit.width, height: fit.height }}
             >
               {showOriginal ? (
-                <img
-                  src={image.url}
-                  alt={image.name}
-                  draggable={false}
-                  className="art-img"
-                  style={layerStyle}
-                />
+                <div ref={originalRef} className="art-layer" style={layerStyle}>
+                  <img src={image.url} alt={image.name} draggable={false} className="art-img" />
+                </div>
               ) : null}
               {showSvg ? (
                 <img
+                  ref={resultRef}
                   src={svgUrl ?? undefined}
                   alt={`${image.name} traced as SVG`}
                   draggable={false}
-                  className="art-img"
+                  className="art-img trace-result"
                   style={{
                     ...layerStyle,
+                    opacity: resting ? 1 : 0,
                     clipPath: inCompare ? `inset(0 0 0 ${wipe}%)` : undefined,
                   }}
                 />
               ) : null}
 
-              {running ? (
-                <div className="trace-reveal" aria-hidden="true">
-                  <div className="trace-grid">
-                    {Array.from({ length: 96 }, (_, index) => (
-                      <span
+              <EdgeHighlight
+                src={image.url}
+                active={running}
+                reducedMotion={reducedMotion}
+                canvasRef={edgeCanvasRef}
+                style={layerStyle}
+              />
+
+              {showTraceOverlay && traceGeometry ? (
+                <svg
+                  ref={traceOverlayRef}
+                  className="trace-vector-layer"
+                  viewBox={traceGeometry.viewBox}
+                  preserveAspectRatio="none"
+                  aria-hidden="true"
+                  style={layerStyle}
+                >
+                  <g className="trace-vector-strokes">
+                    {traceGeometry.paths.map((d, index) => (
+                      <path
                         key={index}
-                        style={
-                          {
-                            "--trace-delay": `${((index % 12) + Math.floor(index / 12)) * 26}ms`,
-                          } as CSSProperties
-                        }
+                        d={d}
+                        pathLength={1}
+                        data-trace-stroke=""
+                        className="trace-vector-stroke"
                       />
                     ))}
-                  </div>
-                </div>
+                  </g>
+                  <g>
+                    {traceGeometry.anchors.map(([x, y], index) => {
+                      const size = 5 * anchorUnit;
+                      return (
+                        <rect
+                          key={index}
+                          x={x - size / 2}
+                          y={y - size / 2}
+                          width={size}
+                          height={size}
+                          data-trace-anchor=""
+                          className="trace-vector-anchor"
+                        />
+                      );
+                    })}
+                  </g>
+                </svg>
               ) : null}
 
               {mode !== "svg" && !running ? (
@@ -257,7 +572,15 @@ export function Viewer({ image, result, svgUrl, status }: ViewerProps) {
               ) : null}
 
               {inCompare && !running ? (
-                <div className="art-wipe" style={{ left: `${wipe}%` }}>
+                <div
+                  ref={dividerRef}
+                  className="art-wipe art-wipe-trace"
+                  style={{
+                    left: `${wipe}%`,
+                    opacity: resting ? 1 : 0,
+                    pointerEvents: resting ? undefined : "none",
+                  }}
+                >
                   <span className="art-wipe-line" aria-hidden="true" />
                   <Button
                     variant="outline"
@@ -283,32 +606,7 @@ export function Viewer({ image, result, svgUrl, status }: ViewerProps) {
         </div>
       </div>
 
-      <div className="stage-overlay stage-overlay-top">
-        <div className="chip-bar min-w-0">
-          <span className="max-w-24 truncate px-2 font-mono text-2xs text-foreground sm:max-w-48">
-            {image.name}
-          </span>
-          <span className="hidden shrink-0 font-mono text-2xs text-muted-foreground tabular-nums sm:inline">
-            {image.width} × {image.height}
-          </span>
-        </div>
-
-        <div className="chip-bar" role="group" aria-label="View mode">
-          {MODES.map((item) => (
-            <Button
-              key={item.value}
-              size="xs"
-              variant={mode === item.value ? "default" : "ghost"}
-              aria-pressed={mode === item.value}
-              onClick={() => setMode(item.value)}
-            >
-              {item.label}
-            </Button>
-          ))}
-        </div>
-      </div>
-
-      <div className="stage-overlay stage-overlay-bottom">
+      <div className="viewer-bar">
         <div className="chip-bar">
           <Button
             variant="ghost"
@@ -322,9 +620,17 @@ export function Viewer({ image, result, svgUrl, status }: ViewerProps) {
           >
             <MinusIcon />
           </Button>
-          <span className="w-10 text-center font-mono text-2xs text-muted-foreground tabular-nums">
-            {Math.round(zoom * 100)}%
-          </span>
+          <Button
+            variant="ghost"
+            size="icon-xs"
+            onClick={resetView}
+            aria-label="Reset zoom and pan"
+            title="Fit the image"
+            disabled={zoom === 1 && pan.x === 0 && pan.y === 0}
+            className="min-w-12"
+          >
+            <span className="font-mono text-2xs tabular-nums">{Math.round(zoom * 100)}%</span>
+          </Button>
           <Button
             variant="ghost"
             size="icon-xs"
@@ -336,16 +642,6 @@ export function Viewer({ image, result, svgUrl, status }: ViewerProps) {
             disabled={zoom >= ZOOM_MAX}
           >
             <PlusIcon />
-          </Button>
-          <Button
-            variant="ghost"
-            size="xs"
-            onClick={resetView}
-            aria-label="Reset zoom and pan"
-            title="Fit the image"
-            disabled={zoom === 1 && pan.x === 0 && pan.y === 0}
-          >
-            Fit
           </Button>
         </div>
 

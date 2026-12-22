@@ -196,8 +196,36 @@ const PRESET_VALUES: Record<StudioPresetId, PresetValues> = {
   },
 };
 
+const SETTINGS_FIELDS: StudioField[] = [
+  "model",
+  "algorithm",
+  "overlap_px",
+  "roundness",
+  "tolerance",
+  "min_area",
+  "remove_background",
+  "deantialiasing",
+  "noise_reduction",
+  "mrf_denoise",
+  "accent_recovery",
+  "upscale",
+  "circle_detection",
+  "emit_circle_primitives",
+  "gradient_fit",
+  "max_colors",
+  "max_bytes_kb",
+  "paint_by_numbers",
+  "standalone_xml",
+  "debug_xray",
+];
+
 export function initialStudioState(preset: StudioPresetId = "auto"): StudioState {
   return { preset, ...PRESET_VALUES[preset], touched: {} };
+}
+
+export function countChangedSettings(state: StudioState): number {
+  const defaults = initialStudioState(state.preset);
+  return SETTINGS_FIELDS.filter((field) => state[field] !== defaults[field]).length;
 }
 
 export function setStudioField<K extends StudioField>(

@@ -1,0 +1,11 @@
+---
+import ErrorPage from "../components/site/error-page.astro";
+---
+
+<ErrorPage
+  code="502"
+  status="Bad gateway"
+  title="The server sent a bad answer"
+  description="An upstream service returned a bad response. Try again in a moment. The studio still runs in your browser."
+  retry={true}
+/>

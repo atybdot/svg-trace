@@ -1,0 +1,11 @@
+---
+import ErrorPage from "../components/site/error-page.astro";
+---
+
+<ErrorPage
+  code="429"
+  status="Too many requests"
+  title="Slow down a moment"
+  description="Too many requests hit the server at once. Give it a few seconds and try again."
+  retry={true}
+/>
