@@ -9,8 +9,12 @@ import { defineConfig } from "vite-plus";
  */
 export default defineConfig({
   lint: {
-    jsPlugins: [{ name: "design-system", specifier: "outtrue" }],
+    jsPlugins: [
+      { name: "design-system", specifier: "outtrue" },
+      { name: "slimdeer", specifier: "oxlint-plugin-slimdeer" },
+    ],
     rules: {
+      "slimdeer/compressible-image": "warn",
       "design-system/classname-passthrough": "error",
       "design-system/closed-variants": "error",
       "design-system/icon-button-label": "error",

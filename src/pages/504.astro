@@ -1,0 +1,11 @@
+---
+import ErrorPage from "../components/site/error-page.astro";
+---
+
+<ErrorPage
+  code="504"
+  status="Gateway timeout"
+  title="The server took too long"
+  description="An upstream service did not answer in time. Try again in a moment."
+  retry={true}
+/>

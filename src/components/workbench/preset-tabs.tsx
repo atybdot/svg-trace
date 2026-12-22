@@ -1,4 +1,4 @@
-import { Button } from "@/components/ui/button";
+import { SegmentedControl } from "@/components/ui/segmented";
 import { STUDIO_PRESETS, type StudioPresetId } from "@/lib/studio-config";
 
 interface PresetTabsProps {
@@ -6,25 +6,14 @@ interface PresetTabsProps {
   onChange: (preset: StudioPresetId) => void;
 }
 
+const OPTIONS = STUDIO_PRESETS.map((preset) => ({
+  value: preset.id,
+  label: preset.label,
+  title: preset.hint,
+}));
+
 export function PresetTabs({ value, onChange }: PresetTabsProps) {
   return (
-    <div role="group" aria-label="Preset" className="flex items-center gap-1">
-      {STUDIO_PRESETS.map((preset) => {
-        const selected = preset.id === value;
-        return (
-          <Button
-            key={preset.id}
-            type="button"
-            size="sm"
-            variant={selected ? "default" : "ghost"}
-            aria-pressed={selected}
-            title={preset.hint}
-            onClick={() => onChange(preset.id as StudioPresetId)}
-          >
-            {preset.label}
-          </Button>
-        );
-      })}
-    </div>
+    <SegmentedControl ariaLabel="Preset" value={value} options={OPTIONS} onChange={onChange} />
   );
 }

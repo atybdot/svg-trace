@@ -1,0 +1,24 @@
+---
+import ErrorPage from "../components/site/error-page.astro";
+import { GUIDES, guidePath } from "../lib/guides";
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+const icons = {
+  "logo-to-svg": "palette",
+  "photo-to-svg": "pictureframe",
+  "line-art-to-svg": "feather",
+} as const;
+const links = GUIDES.map((guide) => ({
+  label: guide.heading,
+  href: `${base}${guidePath(guide.slug)}`,
+  icon: icons[guide.slug as keyof typeof icons],
+}));
+---
+
+<ErrorPage
+  code="404"
+  status="Not found"
+  title="This path was never traced"
+  description="Nothing lives at that address. Check the link, open the studio, or pick a guide below."
+  links={links}
+/>

@@ -1,0 +1,17 @@
+diff --git a/dist/index.js b/dist/index.js
+index 014e5af93984ed10f1e133b14773a5d3db40501f..cfe17f5f864e9642e91202502b1d2e56a521ce5f 100644
+--- a/dist/index.js
++++ b/dist/index.js
+@@ -691,8 +691,10 @@ function createShader(opts = {}) {
+     updateFeather();
+     const dpr = Math.min(window.devicePixelRatio || 1, 2);
+     const r = canvas.getBoundingClientRect();
+-    const w = Math.max(1, Math.round(r.width * dpr));
+-    const h = Math.max(1, Math.round(r.height * dpr));
++    const pixelBudget = 700000;
++    const scale = Math.min(dpr, Math.sqrt(pixelBudget / Math.max(1, r.width * r.height)));
++    const w = Math.max(1, Math.round(r.width * scale));
++    const h = Math.max(1, Math.round(r.height * scale));
+     if (canvas.width !== w || canvas.height !== h) {
+       canvas.width = w;
+       canvas.height = h;

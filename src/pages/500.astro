@@ -1,0 +1,11 @@
+---
+import ErrorPage from "../components/site/error-page.astro";
+---
+
+<ErrorPage
+  code="500"
+  status="Server error"
+  title="The page failed to render"
+  description="The page broke before it finished loading. Try again. The studio runs in your browser, so your images never left your device."
+  retry={true}
+/>

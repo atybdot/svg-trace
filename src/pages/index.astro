@@ -8,7 +8,7 @@ import { GUIDES, guidePath } from "../lib/guides";
 const base = import.meta.env.BASE_URL.replace(/\/$/, "");
 const site = Astro.site ?? "https://atyb.dev";
 const canonicalUrl = new URL(`${base}/`, site).href;
-const ogImage = `${base}/og-image.png`;
+const ogImage = `${base}/og-image.webp`;
 
 const faqs = [
   {
@@ -33,7 +33,8 @@ const faqs = [
   },
   {
     question: "Can an AI agent use svg-trace?",
-    answer: "Yes. Use vectorize_image and get_svg via window.svgTrace.",
+    answer:
+      'Yes. Paste this into your agent: "Read https://atyb.dev/svg-trace/llms.txt and use svg-trace to trace my image."',
   },
 ];
 
@@ -85,22 +86,6 @@ const jsonLd = [
   },
 ];
 
-const forkChanges: { label: string; icon: SiteIconName }[] = [
-  { label: "Astro + React studio", icon: "browsercode" },
-  { label: "React, Vue, Svelte export", icon: "code" },
-  { label: "25 MB file limit", icon: "image" },
-  { label: "window.svgTrace agent tools", icon: "sparkles" },
-  { label: "No CLI or HTTP API", icon: "closecircle" },
-];
-
-const presets: { name: string; icon: SiteIconName }[] = [
-  { name: "Auto", icon: "magicwand" },
-  { name: "Clipart", icon: "palette" },
-  { name: "Gradient", icon: "paintbrush" },
-  { name: "Photo", icon: "pictureframe" },
-  { name: "Line", icon: "feather" },
-];
-
 const guides: { slug: string; label: string; icon: SiteIconName }[] = [
   { slug: "logo-to-svg", label: "Logo to SVG", icon: "palette" },
   { slug: "photo-to-svg", label: "Photo to SVG", icon: "pictureframe" },
@@ -129,169 +114,102 @@ const guideCards = guides.flatMap((item) => {
       </div>
     </div>
   </noscript>
-  <Workbench client:only="react" />
+  <Workbench client:load />
 
-  <article class="studio-wrap max-w-5xl py-12 sm:py-16" aria-labelledby="page-title">
-    <header class="max-w-3xl">
-      <h1
-        id="page-title"
-        class="text-3xl leading-tight font-semibold tracking-tight sm:text-4xl"
-      >
-        Convert raster images to SVG in your browser
-      </h1>
-      <p class="mt-4 text-lg leading-relaxed text-muted-foreground">
-        Convert PNG, JPEG, WebP, GIF, and BMP to editable SVG. Free, private, no upload.
-      </p>
-      <a
-        href={`${base}/llms.txt`}
-        class="mt-6 inline-flex h-10 items-center gap-2 rounded-ctl border border-border px-4 text-sm font-medium text-foreground transition-colors duration-150 ease-out-strong hover:bg-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-      >
-        <SiteIcon name="sparkles" className="size-4 text-primary" />
-        Summary for AI agents
-      </a>
-    </header>
-
-    <div class="mt-12 grid gap-12">
-      <section aria-labelledby="how-to-heading">
-        <h2
-          id="how-to-heading"
-          class="flex items-center gap-2 text-2xl font-semibold tracking-tight"
+  <article class="studio-wrap py-14 sm:py-20" aria-labelledby="page-title">
+    <div class="min-w-0">
+      <header class="max-w-3xl">
+        <h1 id="page-title" class="text-3xl leading-tight font-semibold tracking-tight sm:text-4xl">
+          Convert raster images to SVG in your browser
+        </h1>
+        <p class="mt-4 text-lg leading-relaxed text-muted-foreground">
+          Convert PNG, JPEG, WebP, GIF, and BMP to editable SVG. Free, private, no upload.
+        </p>
+        <a
+          href={`${base}/llms.txt`}
+          data-glimm-skip
+          data-astro-reload
+          class="mt-6 inline-flex h-10 items-center rounded-ctl border border-border px-4 text-sm font-medium text-foreground transition-colors duration-150 ease-out-strong hover:bg-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
         >
-          <SiteIcon name="magicwand" className="size-6 text-primary" />
-          How to convert an image to SVG
-        </h2>
-        <ol
-          class="mt-4 list-decimal space-y-2 pl-5 text-base leading-relaxed text-muted-foreground"
-        >
-          <li>Drop or paste an image.</li>
-          <li>Pick a preset; settings retrace automatically.</li>
-          <li>Copy SVG or export React, Vue, or Svelte.</li>
-        </ol>
-      </section>
+          Summary for AI agents
+        </a>
+      </header>
 
-      <section aria-labelledby="presets-heading">
-        <h2
-          id="presets-heading"
-          class="flex items-center gap-2 text-2xl font-semibold tracking-tight"
-        >
-          <SiteIcon name="palette" className="size-6 text-primary" />
-          Presets
-        </h2>
-        <ul class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-          {presets.map((preset) => (
-            <li class="flex items-center gap-3 rounded-box border border-border bg-card px-4 py-3">
-              <span class="grid size-8 shrink-0 place-items-center rounded-ctl bg-secondary text-primary">
-                <SiteIcon name={preset.icon} className="size-4" />
-              </span>
-              <span class="text-sm font-semibold text-foreground">{preset.name}</span>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <section aria-labelledby="fork-heading">
-        <div class="surface p-5 sm:p-6">
-          <h2
-            id="fork-heading"
-            class="flex items-center gap-2 text-2xl font-semibold tracking-tight"
-          >
-            <SiteIcon name="github" className="size-6 text-primary" />
-            Fork of Rustorizer
+      <div class="mt-14 grid grid-cols-1 gap-14">
+        <section aria-labelledby="how-to-heading">
+          <h2 id="how-to-heading" class="text-2xl font-semibold tracking-tight">
+            How to convert an image to SVG
           </h2>
-          <p class="mt-3 max-w-3xl text-sm leading-relaxed text-muted-foreground">
-            svg-trace is a fork of{" "}
+          <ol class="mt-4 list-decimal space-y-2 pl-5 text-base leading-relaxed text-muted-foreground">
+            <li>Drop or paste an image.</li>
+            <li>Pick a preset; settings retrace automatically.</li>
+            <li>Copy SVG or export React, Vue, or Svelte.</li>
+          </ol>
+        </section>
+
+        <section id="guides" aria-labelledby="guides-heading" class="scroll-mt-6">
+          <h2 id="guides-heading" class="text-2xl font-semibold tracking-tight">
+            Guides
+          </h2>
+          <div class="mt-4 grid gap-3 md:grid-cols-3">
+            {guideCards.map((guide) => (
+              <a
+                href={`${base}${guidePath(guide.slug)}`}
+                aria-label={guide.heading}
+                class="surface flex items-center gap-3 p-5 transition-colors duration-150 ease-out-strong hover:border-foreground/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              >
+                <span class="grid size-9 shrink-0 place-items-center rounded-ctl bg-secondary text-primary">
+                  <SiteIcon name={guide.icon} className="size-5" />
+                </span>
+                <span class="flex-1 text-base font-semibold text-foreground">{guide.label}</span>
+              </a>
+            ))}
+          </div>
+        </section>
+
+        <section aria-labelledby="faq-heading">
+          <h2 id="faq-heading" class="text-2xl font-semibold tracking-tight">
+            FAQ
+          </h2>
+          <div class="mt-4 grid gap-4 md:grid-cols-2">
+            {faqs.map((item) => (
+              <div class="rounded-box border border-border bg-card p-5">
+                <h3 class="text-base font-semibold text-foreground">{item.question}</h3>
+                <p class="mt-1 text-sm leading-relaxed text-muted-foreground">{item.answer}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section aria-labelledby="acknowledgements-heading">
+          <h2 id="acknowledgements-heading" class="text-2xl font-semibold tracking-tight">
+            Acknowledgements
+          </h2>
+          <p class="mt-4 max-w-3xl text-base leading-relaxed text-balance text-muted-foreground">
+            The engine comes from{" "}
             <a
               href="https://github.com/dqev/rustorizer"
-              class="rounded-ctl font-medium text-foreground underline underline-offset-4 transition-colors duration-150 ease-out-strong hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="rounded-ctl font-medium text-primary underline underline-offset-4 decoration-primary/40 transition-colors duration-150 ease-out-strong hover:decoration-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             >
               Rustorizer
-            </a>{" "}
-            . The MIT <code class="font-mono text-foreground">vector-core</code> engine (
-            <code class="font-mono text-foreground">9bbb21b</code>) adds a wasm clock stub.
-          </p>
-          <ul class="mt-4 grid gap-2 text-sm text-foreground sm:grid-cols-2 lg:grid-cols-3">
-            {forkChanges.map((change) => (
-              <li class="flex items-center gap-2">
-                <SiteIcon name={change.icon} className="size-4 text-primary" />
-                {change.label}
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
-      <section id="guides" aria-labelledby="guides-heading" class="scroll-mt-6">
-        <h2
-          id="guides-heading"
-          class="flex items-center gap-2 text-2xl font-semibold tracking-tight"
-        >
-          <SiteIcon name="bookopen" className="size-6 text-primary" />
-          Guides
-        </h2>
-        <div class="mt-4 grid gap-3 md:grid-cols-3">
-          {guideCards.map((guide) => (
-            <a
-              href={`${base}${guidePath(guide.slug)}`}
-              aria-label={guide.heading}
-              class="surface flex items-center gap-3 p-4 transition-colors duration-150 ease-out-strong hover:border-foreground/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-            >
-              <span class="grid size-9 shrink-0 place-items-center rounded-ctl bg-secondary text-primary">
-                <SiteIcon name={guide.icon} className="size-5" />
-              </span>
-              <span class="flex-1 text-base font-semibold text-foreground">{guide.label}</span>
-              <SiteIcon name="arrowupright" className="size-4 text-muted-foreground" />
             </a>
-          ))}
-        </div>
-      </section>
-
-      <section aria-labelledby="agents-heading">
-        <h2
-          id="agents-heading"
-          class="flex items-center gap-2 text-2xl font-semibold tracking-tight"
-        >
-          <SiteIcon name="browsercode" className="size-6 text-primary" />
-          Agent access
-        </h2>
-        <p class="mt-3 max-w-3xl text-base leading-relaxed text-muted-foreground">
-          WebMCP tools on{" "}
-          <code class="font-mono text-sm text-foreground">window.svgTrace</code>:
-        </p>
-        <pre class="code-block mt-4 rounded-box border border-border" is:raw><code>await window.svgTrace.vectorize({ image_url: "https://example.com/logo.png", preset: "logo" });
-await window.svgTrace.getSvg();</code></pre>
-        <p class="mt-3 text-sm leading-relaxed text-muted-foreground">
-          <code class="font-mono text-foreground">vectorize_image</code>,{" "}
-          <code class="font-mono text-foreground">revectorize</code>,{" "}
-          <code class="font-mono text-foreground">get_state</code>,{" "}
-          <code class="font-mono text-foreground">get_svg</code>,{" "}
-          <code class="font-mono text-foreground">clear_image</code>. See{" "}
-          <a
-            href={`${base}/llms.txt`}
-            class="rounded-ctl font-medium text-foreground underline underline-offset-4 transition-colors duration-150 ease-out-strong hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-          >
-            llms.txt
-          </a>
-          .
-        </p>
-      </section>
-
-      <section aria-labelledby="faq-heading">
-        <h2
-          id="faq-heading"
-          class="flex items-center gap-2 text-2xl font-semibold tracking-tight"
-        >
-          <SiteIcon name="messagequestion" className="size-6 text-primary" />
-          FAQ
-        </h2>
-        <div class="mt-4 grid gap-3 md:grid-cols-2">
-          {faqs.map((item) => (
-            <div class="rounded-box border border-border bg-card p-4">
-              <h3 class="text-base font-semibold text-foreground">{item.question}</h3>
-              <p class="mt-1 text-sm leading-relaxed text-muted-foreground">{item.answer}</p>
-            </div>
-          ))}
-        </div>
-      </section>
+            , built by{" "}
+            <a
+              href="https://github.com/dqev"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="rounded-ctl font-medium text-primary underline underline-offset-4 decoration-primary/40 transition-colors duration-150 ease-out-strong hover:decoration-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            >
+              qdevc
+            </a>
+            .<br />
+            svg-trace ports it to WASM and adds the browser studio, WebMCP support, presets, and
+            code export.
+          </p>
+        </section>
+      </div>
     </div>
   </article>
 

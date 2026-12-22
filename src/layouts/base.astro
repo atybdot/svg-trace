@@ -1,7 +1,9 @@
 ---
+import { ClientRouter } from "astro:transitions";
+
 import "../styles/global.css";
-import manropeLatin from "@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2?url";
-import robotoMonoLatin from "@fontsource-variable/roboto-mono/files/roboto-mono-latin-wght-normal.woff2?url";
+import manropeLatin from "../assets/fonts/manrope-core.woff2?url";
+import sohneMono from "../assets/fonts/test-sohne-mono.otf?url";
 
 interface Props {
   title: string;
@@ -27,14 +29,14 @@ const {
 const base = import.meta.env.BASE_URL.replace(/\/$/, "");
 const site = Astro.site ?? new URL("https://atyb.dev");
 const canonicalUrl = canonical ?? new URL(Astro.url.pathname, site).href;
-const imageUrl = new URL(image ?? `${base}/og-image.png`, site).href;
+const imageUrl = new URL(image ?? `${base}/og-image.webp`, site).href;
 const structuredData = jsonLd.map((item) =>
   JSON.stringify({ "@context": "https://schema.org", ...item }).replace(/</g, "\\u003c"),
 );
 ---
 
 <!doctype html>
-<html lang="en" data-type="software" data-radius="soft">
+<html lang="en" data-type="software" data-radius="soft" transition:animate="none">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -48,6 +50,7 @@ const structuredData = jsonLd.map((item) =>
     <meta name="page-type" content="software" />
     <meta name="site-kind" content="software" />
     <meta name="theme-color" content="#fff3e8" />
+    <ClientRouter fallback="swap" />
     <link rel="canonical" href={canonicalUrl} />
     <link rel="sitemap" type="application/xml" href={`${base}/sitemap.xml`} />
     <link
@@ -64,7 +67,7 @@ const structuredData = jsonLd.map((item) =>
     <meta property="og:description" content={description} />
     <meta property="og:image" content={imageUrl} />
     <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
+    <meta property="og:image:height" content="600" />
     <meta property="og:image:alt" content={imageAlt} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
@@ -72,8 +75,8 @@ const structuredData = jsonLd.map((item) =>
     <meta name="twitter:image" content={imageUrl} />
     <meta name="twitter:image:alt" content={imageAlt} />
     <link rel="preload" href={manropeLatin} as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href={robotoMonoLatin} as="font" type="font/woff2" crossorigin />
-    <link rel="icon" type="image/svg+xml" href={`${base}/favicon.svg?v=3`} />
+    <link rel="preload" href={sohneMono} as="font" type="font/otf" crossorigin />
+    <link rel="icon" type="image/svg+xml" href={`${base}/favicon.svg?v=4`} />
     {structuredData.map((data) => (
       <script type="application/ld+json" set:html={data} />
     ))}
@@ -87,6 +90,7 @@ const structuredData = jsonLd.map((item) =>
           const root = document.documentElement;
           root.classList.toggle("dark", dark);
           root.style.colorScheme = dark ? "dark" : "light";
+          root.style.backgroundColor = dark ? "#160d12" : "#fff3e8";
           const meta = document.querySelector('meta[name="theme-color"]');
           if (meta) {
             meta.setAttribute("content", dark ? "#160d12" : "#fff3e8");
@@ -99,5 +103,20 @@ const structuredData = jsonLd.map((item) =>
   </head>
   <body class="min-h-dvh bg-background text-foreground">
     <slot />
+    <canvas id="glimm" transition:persist="glimm-canvas" aria-hidden="true"></canvas>
+    <script>
+      import { navigate } from "astro:transitions/client";
+
+      import { mountGlimm } from "../lib/glimm";
+      import { initSmoothScroll } from "../lib/smooth-scroll";
+      import { initTheme } from "../lib/theme";
+
+      initTheme();
+      initSmoothScroll();
+      const canvas = document.querySelector("#glimm");
+      if (canvas instanceof HTMLCanvasElement) {
+        mountGlimm(canvas, navigate);
+      }
+    </script>
   </body>
 </html>
