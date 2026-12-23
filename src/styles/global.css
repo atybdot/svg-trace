@@ -61,6 +61,7 @@
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
+  --color-link: var(--link);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);
@@ -114,6 +115,7 @@
   --input: color-mix(in oklab, var(--ink) 11%, transparent);
   --ring: var(--brand);
   --success: var(--brand);
+  --link: var(--alarm);
   --control: var(--sheet);
   --code: color-mix(in oklab, var(--ink) 6%, var(--paper));
   --radius: 0.75rem;
@@ -166,6 +168,7 @@
   --input: color-mix(in oklab, var(--ink) 14%, transparent);
   --ring: var(--brand);
   --success: var(--brand);
+  --link: var(--brand);
   --control: color-mix(in oklab, var(--sheet) 78%, var(--ink));
   --code: var(--viewer-dark);
 }

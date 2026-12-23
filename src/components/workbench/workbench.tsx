@@ -722,6 +722,7 @@ export function Workbench() {
         type="file"
         accept={ACCEPT}
         tabIndex={-1}
+        aria-label="Upload an image"
         className="sr-only"
         onChange={(event) => {
           const file = event.target.files?.[0];
@@ -834,7 +835,7 @@ export function Workbench() {
                   {changedSettings > 0 ? (
                     <span
                       aria-hidden="true"
-                      className="absolute right-2 font-mono text-2xs text-primary tabular-nums"
+                      className="absolute right-2 font-mono text-2xs text-link tabular-nums"
                     >
                       {changedSettings}
                     </span>

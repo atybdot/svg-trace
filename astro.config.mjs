@@ -11,6 +11,9 @@ export default defineConfig({
   site: "https://atyb.dev",
   output: "static",
   base: "/svg-trace",
+  build: {
+    inlineStylesheets: "always",
+  },
   server: {
     headers: isolation,
   },

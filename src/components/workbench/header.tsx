@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -10,12 +10,14 @@ import {
   ThemeSunIcon,
   UploadIcon,
 } from "@/components/ui/icons";
-import { DropdownMenu } from "@/components/ui/menu";
 import { CODE_LANGUAGES, type CodeLanguage } from "@/lib/code-formats";
-import { sweepTheme } from "@/lib/glimm";
 import { applyTheme, currentTheme, THEME_EVENT, type Theme } from "@/lib/theme";
 
 import { IconSwap } from "./controls";
+
+const DropdownMenu = lazy(() =>
+  import("@/components/ui/menu").then((module) => ({ default: module.DropdownMenu })),
+);
 
 interface StudioHeaderProps {
   hasImage: boolean;
@@ -63,12 +65,13 @@ function ThemeToggle() {
     const theme: Theme = current === "dark" ? "light" : "dark";
     pendingTheme.current = theme;
 
-    sweepTheme(theme, () => {
+    const commit = () => {
       if (pendingTheme.current === theme) {
         pendingTheme.current = null;
       }
       apply(theme === "dark", true);
-    });
+    };
+    void import("@/lib/glimm").then(({ sweepTheme }) => sweepTheme(theme, commit)).catch(commit);
   }, [apply]);
 
   const label = dark ? "Switch to light theme" : "Switch to dark theme";
@@ -98,6 +101,16 @@ export function StudioHeader({
   onDownload,
 }: StudioHeaderProps) {
   const languageLabel = CODE_LANGUAGES.find((item) => item.id === language)?.label ?? "SVG";
+  const copyLabel = `Copy code as ${languageLabel}`;
+  const copyTrigger = (
+    <>
+      <IconSwap swapped={copied} first={<CopyIcon />} second={<CheckIcon />} />
+      <span className="hidden sm:inline">Copy {languageLabel}</span>
+      <span className="flex">
+        <ChevronDownIcon className="size-4" />
+      </span>
+    </>
+  );
 
   return (
     <header className="studio-header">
@@ -131,23 +144,40 @@ export function StudioHeader({
             <span className="hidden sm:inline">New image</span>
           </Button>
 
-          <DropdownMenu
-            wide
-            ariaLabel={`Copy code as ${languageLabel}`}
-            trigger={
-              <>
-                <IconSwap swapped={copied} first={<CopyIcon />} second={<CheckIcon />} />
-                <span className="hidden sm:inline">Copy {languageLabel}</span>
-                <span className="flex">
-                  <ChevronDownIcon className="size-4" />
-                </span>
-              </>
-            }
-            value={language}
-            items={LANGUAGE_ITEMS}
-            onChange={(next) => onCopyFormat(next as CodeLanguage)}
-            disabled={!hasResult}
-          />
+          {hasResult ? (
+            <Suspense
+              fallback={
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="w-16 justify-center sm:w-40"
+                  aria-label={copyLabel}
+                  disabled
+                >
+                  {copyTrigger}
+                </Button>
+              }
+            >
+              <DropdownMenu
+                wide
+                ariaLabel={copyLabel}
+                trigger={copyTrigger}
+                value={language}
+                items={LANGUAGE_ITEMS}
+                onChange={(next) => onCopyFormat(next as CodeLanguage)}
+              />
+            </Suspense>
+          ) : (
+            <Button
+              variant="ghost"
+              size="sm"
+              className="w-16 justify-center sm:w-40"
+              aria-label={copyLabel}
+              disabled
+            >
+              {copyTrigger}
+            </Button>
+          )}
 
           <Button
             variant="ghost"
